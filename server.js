@@ -2,7 +2,9 @@
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const E=process.env,PORT=+E.PORT||3000,TOKEN=E.BOT_TOKEN||'',DIR=E.DATA_DIR||path.join(__dirname,'data');
 const ADMINS=(E.ADMIN_IDS||'').split(',').map(x=>x.trim()).filter(Boolean);
-const KEY=E.ANTHROPIC_API_KEY||'',MODEL=E.AI_MODEL||'claude-sonnet-4-6';
+const AKEY=E.ANTHROPIC_API_KEY||'',MODEL=E.AI_MODEL||'claude-sonnet-4-6';
+const GKEY=E.GEMINI_API_KEY||'',GMODEL=E.GEMINI_MODEL||'gemini-3.5-flash-lite';
+const KEY=GKEY||AKEY;/* есть ключ Gemini (бесплатно) или Claude */
 const HDZ_DAILY=+E.HDZ_DAILY||5,HDZ_GLOBAL=+E.HDZ_GLOBAL||300,MIN=+E.REF_MIN_SCORE||30;
 const PUBLIC=E.PUBLIC_URL||(E.RAILWAY_PUBLIC_DOMAIN?'https://'+E.RAILWAY_PUBLIC_DOMAIN:E.RENDER_EXTERNAL_URL||'');
 const APP_LINK=E.MINIAPP_LINK||'';
@@ -30,7 +32,11 @@ const isAdm=u=>ADMINS.includes(String(u.id));
 const pub=(u,list)=>({id:u.id,n:nm(u),e:u.e,g:u.g,u:u.un,s:u.s,last:u.last,st:u.st,rank:u.b?0:list.indexOf(u)+1});
 
 /* ---- Claude ---- */
-async function claude(system,content,max){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:MODEL,max_tokens:max,system,messages:[{role:'user',content}]})});if(!r.ok)throw new Error('claude '+r.status);const j=await r.json();return(j.content||[]).map(x=>x.text||'').join('').trim()}
+async function claude(system,content,max){
+ if(GKEY){const parts=typeof content==='string'?[{text:content}]:content.map(x=>x.type==='image'?{inlineData:{mimeType:x.source.media_type,data:x.source.data}}:{text:x.text});
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GMODEL+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':GKEY},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:max*2}})});
+  if(!r.ok)throw new Error('gemini '+r.status+' '+(await r.text()).slice(0,200));const j=await r.json();const t=((j.candidates||[])[0]||{}).content;const out=((t&&t.parts)||[]).map(x=>x.text||'').join('').trim();if(!out)throw new Error('gemini empty');return out}
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:MODEL,max_tokens:max,system,messages:[{role:'user',content}]})});if(!r.ok)throw new Error('claude '+r.status);const j=await r.json();return(j.content||[]).map(x=>x.text||'').join('').trim()}
 const rl={};const limited=(id,n,ms)=>{const t=Date.now(),a=(rl[id]=(rl[id]||[]).filter(x=>t-x<ms));if(a.length>=n)return true;a.push(t);return false};
 const busyH=new Set();
 const AISYS='Ты дружелюбный помощник игры Gift Game (Telegram Mini App): кейсы с NFT-подарками, апгрейд подарков (шанс = 90% × ставка / цена цели, максимум 75%, бросок честный), самолётик (шанс дойти до ×M = 95%/M), календарь, колесо удачи, друзья (+150 ⭐ за друга), рейтинг. Отвечай по-русски, коротко (до 6 строк), без markdown. Не обещай выигрыш.';
