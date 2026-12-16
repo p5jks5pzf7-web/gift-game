@@ -1,204 +1,89 @@
-'use strict';
-/* Gift Game — сервер: настоящий рейтинг + рефералка. Без зависимостей, Node 18+ */
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+// Gift Game: сервер + бот. Без зависимостей, нужен Node 18+.
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const E=process.env,PORT=+E.PORT||3000,TOKEN=E.BOT_TOKEN||'',DIR=E.DATA_DIR||path.join(__dirname,'data');
+const ADMINS=(E.ADMIN_IDS||'').split(',').map(x=>x.trim()).filter(Boolean);
+const KEY=E.ANTHROPIC_API_KEY||'',MODEL=E.AI_MODEL||'claude-sonnet-4-6';
+const HDZ_DAILY=+E.HDZ_DAILY||5,HDZ_GLOBAL=+E.HDZ_GLOBAL||300,MIN=+E.REF_MIN_SCORE||30;
+const PUBLIC=E.PUBLIC_URL||(E.RAILWAY_PUBLIC_DOMAIN?'https://'+E.RAILWAY_PUBLIC_DOMAIN:E.RENDER_EXTERNAL_URL||'');
+const APP_LINK=E.MINIAPP_LINK||'';
 
-const PORT = +process.env.PORT || 3000;
-const BOT_TOKEN = process.env.BOT_TOKEN || '';
-const BOT_LINK = (process.env.BOT_LINK || '').trim().replace(/[?#].*$/, '').replace(/\/+$/, ''); // https://t.me/ваш_бот/короткое_имя
-const ADMIN_IDS = new Set((process.env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean));
-const DATA_DIR = process.env.DATA_DIR || __dirname;
-const REF_MIN_SCORE = +(process.env.REF_MIN_SCORE || 30); // сколько очков должен набрать друг, чтобы его засчитали
-const AUTH_MAX_AGE = 3 * 24 * 3600; // сек
+/* ---- база (JSON-файл) ---- */
+fs.mkdirSync(DIR,{recursive:true});
+const F=path.join(DIR,'db.json');let DB={users:{},hdz:{day:'',total:0,u:{}}};
+try{DB=Object.assign(DB,JSON.parse(fs.readFileSync(F,'utf8')))}catch(e){}
+let dirty=0;const touch=()=>{dirty=1};
+const flush=()=>{if(!dirty)return;dirty=0;try{fs.writeFileSync(F+'.tmp',JSON.stringify(DB));fs.renameSync(F+'.tmp',F)}catch(e){console.error(e)}};
+setInterval(flush,3000);process.on('SIGTERM',()=>{dirty=1;flush();process.exit(0)});
 
-if (!BOT_TOKEN) { console.error('Не задана переменная BOT_TOKEN (токен бота из @BotFather)'); process.exit(1); }
+/* ---- проверка подписи Telegram ---- */
+function verify(init){try{const p=new URLSearchParams(init||''),h=p.get('hash');if(!h||!TOKEN)return null;p.delete('hash');
+const str=[...p.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,v])=>k+'='+v).join('\n');
+const sec=crypto.createHmac('sha256','WebAppData').update(TOKEN).digest(),c=crypto.createHmac('sha256',sec).update(str).digest('hex');
+if(c.length!==h.length||!crypto.timingSafeEqual(Buffer.from(c),Buffer.from(h)))return null;
+if(Date.now()/1000-(+p.get('auth_date')||0)>86400*3)return null;
+const u=JSON.parse(p.get('user')||'null');return u&&u.id?u:null}catch(e){return null}}
+function getU(tu,ref){const id=String(tu.id);let u=DB.users[id];
+if(!u){u=DB.users[id]={id:+tu.id,s:0,n:'',e:'🎅',g:0,st:{},b:0};if(ref&&ref!==id&&DB.users[ref])u.ref=ref}
+u.fn=String(tu.first_name||'').slice(0,30);u.un=String(tu.username||'').toLowerCase();u.last=Date.now();touch();return u}
+const nm=u=>u.n||u.fn||'Игрок',act=()=>Object.values(DB.users).filter(u=>!u.b).sort((a,b)=>b.s-a.s);
+const isAdm=u=>ADMINS.includes(String(u.id));
+const pub=(u,list)=>({id:u.id,n:nm(u),e:u.e,g:u.g,u:u.un,s:u.s,last:u.last,st:u.st,rank:u.b?0:list.indexOf(u)+1});
 
-/* ---------- хранилище (JSON-файл) ---------- */
-const FILE = path.join(DATA_DIR, 'data.json');
-let DB = { users: {}, refs: [] };
-try { DB = Object.assign(DB, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (e) {}
-const REFD = new Set(DB.refs.map(x => x.t)); // кто уже засчитан как приглашённый
-let dirty = false;
-function flush() {
-  if (!dirty) return;
-  dirty = false;
-  try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    const tmp = FILE + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(DB));
-    fs.renameSync(tmp, FILE);
-  } catch (e) { console.error('Ошибка сохранения:', e.message); dirty = true; }
-}
-setInterval(flush, 5000);
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { flush(); process.exit(0); });
+/* ---- Claude ---- */
+async function claude(system,content,max){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:MODEL,max_tokens:max,system,messages:[{role:'user',content}]})});if(!r.ok)throw new Error('claude '+r.status);const j=await r.json();return(j.content||[]).map(x=>x.text||'').join('').trim()}
+const rl={};const limited=(id,n,ms)=>{const t=Date.now(),a=(rl[id]=(rl[id]||[]).filter(x=>t-x<ms));if(a.length>=n)return true;a.push(t);return false};
+const busyH=new Set();
+const AISYS='Ты дружелюбный помощник игры Gift Game (Telegram Mini App): кейсы с NFT-подарками, апгрейд подарков (шанс = 90% × ставка / цена цели, максимум 75%, бросок честный), самолётик (шанс дойти до ×M = 95%/M), календарь, колесо удачи, друзья (+150 ⭐ за друга), рейтинг. Отвечай по-русски, коротко (до 6 строк), без markdown. Не обещай выигрыш.';
 
-/* ---------- проверка подписи Telegram (initData) ---------- */
-const SECRET = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
-function verify(initData) {
-  if (typeof initData !== 'string' || !initData || initData.length > 4096) return null;
-  const p = new URLSearchParams(initData);
-  const hash = p.get('hash');
-  if (!hash || !/^[0-9a-f]{64}$/.test(hash)) return null;
-  p.delete('hash');
-  const str = [...p.entries()].map(([k, v]) => k + '=' + v).sort().join('\n');
-  const h = crypto.createHmac('sha256', SECRET).update(str).digest('hex');
-  if (!crypto.timingSafeEqual(Buffer.from(h), Buffer.from(hash))) return null;
-  const age = Date.now() / 1000 - (+p.get('auth_date') || 0);
-  if (age > AUTH_MAX_AGE) return null;
-  try {
-    const u = JSON.parse(p.get('user'));
-    return u && Number.isSafeInteger(u.id) ? u : null;
-  } catch (e) { return null; }
-}
+/* ---- API ---- */
+const day=()=>new Date().toISOString().slice(0,10);
+async function route(p,b,hdr){
+ const user=verify(b.initData||hdr['x-init-data']);if(!user)return{ok:false,error:'auth'};const id=String(user.id);
+ if(p==='/hello'){const ref=/^\d+$/.test(b.ref||'')?b.ref:'';const u=getU(user,ref);const mine=Object.values(DB.users).filter(x=>x.ref===id&&!x.rc).length;
+  return{ok:true,botLink:APP_LINK||undefined,min:MIN,pending:mine,total:Object.keys(DB.users).length,hdz:KEY?1:0,hdzDaily:HDZ_DAILY,adm:isAdm(u)?1:0}}
+ const u=getU(user,'');
+ if(p==='/sync'){if(u.b)return{ok:true};const n=(x,m)=>Math.max(0,Math.min(m,Math.floor(+x||0))),st=b.st||{};
+  u.s=n(b.score,1e9);u.n=String(b.nick||'').slice(0,20);const av=b.av||{};u.e=String(av.e||'🎅').slice(0,8);u.g=n(av.g,5);
+  u.st={lvl:n(st.lvl,9999),open:n(st.open,1e7),kills:n(st.kills,1e7),best:n(st.best,1e7),accs:n(st.accs,1e5)};return{ok:true}}
+ if(p==='/top'){const l=act();return{ok:true,top:l.slice(0,20).map(x=>({id:x.id,n:nm(x),e:x.e,s:x.s})),rank:u.b?0:l.indexOf(u)+1,total:l.length}}
+ if(p==='/user'){const l=act();let t=null;if(b.id)t=DB.users[String(b.id)];else if(b.q)t=Object.values(DB.users).find(x=>x.un&&x.un===String(b.q).replace('@','').trim().toLowerCase());
+  return t&&!t.b?{ok:true,found:true,p:pub(t,l)}:{ok:true,found:false}}
+ if(p==='/ref/claim'){const mine=Object.values(DB.users).filter(x=>x.ref===id);let n=0,pending=0;
+  for(const x of mine){if(x.rc)continue;if(x.s>=MIN){x.rc=1;n++}else pending++}if(n)touch();
+  return{ok:true,n,pending,min:MIN,claimed:mine.filter(x=>x.rc).length}}
+ if(p==='/admin/list'){if(!isAdm(u))return{ok:false};return{ok:true,list:Object.values(DB.users).sort((a,b)=>b.s-a.s).slice(0,100).map(x=>({id:x.id,n:nm(x),s:x.s,b:x.b?1:0}))}}
+ if(p==='/admin/ban'){if(!isAdm(u))return{ok:false};const t=DB.users[String(b.id)];if(!t)return{ok:false};t.b=b.ban?1:0;touch();return{ok:true}}
+ if(p==='/ai'){if(!KEY)return{ok:false};if(limited('ai'+id,20,36e5))return{ok:true,a:'Ты задаёшь вопросы слишком часто, попробуй через несколько минут.'};
+  const c=b.ctx||{};try{return{ok:true,a:await claude(AISYS,`Игрок: ⭐${+c.coins||0}, подарков ${+c.inv||0}, уровень ${+c.lvl||1}.\nВопрос: ${String(b.q||'').slice(0,400)}`,500)}}catch(e){console.error(e.message);return{ok:false}}}
+ if(p==='/hdz'){if(!KEY)return{ok:false,error:'nokey'};const m=/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(b.image||'');if(!m||b.image.length>2.6e6)return{ok:false,error:'big'};
+  const H=DB.hdz;if(H.day!==day()){H.day=day();H.total=0;H.u={}}if(H.total>=HDZ_GLOBAL)return{ok:false,error:'global'};if((H.u[id]||0)>=HDZ_DAILY)return{ok:false,error:'limit'};
+  if(busyH.has(id))return{ok:false,error:'busy'};busyH.add(id);
+  try{const q=`Реши школьное задание с фото. Предмет: ${String(b.subject||'определи сам').slice(0,40)}. Комментарий: ${String(b.note||'нет').slice(0,300)}. Объясни по шагам и дай ответ. По-русски, обычным текстом без markdown.`;
+   const text=await claude('Ты терпеливый репетитор.',[{type:'image',source:{type:'base64',media_type:m[1],data:m[2]}},{type:'text',text:q}],1800);
+   H.u[id]=(H.u[id]||0)+1;H.total++;touch();return{ok:true,text,left:HDZ_DAILY-H.u[id]}}
+  catch(e){console.error(e.message);return{ok:false,error:'fail'}}finally{busyH.delete(id)}}
+ return{ok:false,error:'nf'}}
 
-/* ---------- утилиты ---------- */
-const clamp = (v, a, b) => Math.min(b, Math.max(a, Math.floor(+v) || 0));
-const clean = (s, n) => [...String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').trim()].slice(0, n).join('');
-const newUser = u => ({ id: String(u.id), un: '', name: '', nick: '', score: 0, av: { e: '🎅', g: 0 }, st: { lvl: 1, open: 0, kills: 0, best: 0, accs: 0 }, created: Date.now(), last: Date.now(), ban: 0 });
-const pub = u => ({ id: u.id, n: u.nick || (u.un ? '@' + u.un : u.name), u: u.un, s: u.score, e: u.av.e, g: u.av.g });
-const count = () => Object.keys(DB.users).length;
-let RC = { t: 0, l: [] };
-function ranked() {
-  const n = Date.now();
-  if (n - RC.t < 2000) return RC.l;
-  RC.l = Object.values(DB.users).filter(x => !x.ban).sort((a, b) => b.score - a.score || a.created - b.created);
-  RC.t = n;
-  return RC.l;
-}
-const RL = new Map();
-function limited(id) {
-  const n = Date.now(), r = RL.get(id) || { t: n, c: 0 };
-  if (n - r.t > 60000) { r.t = n; r.c = 0; }
-  r.c++; RL.set(id, r);
-  return r.c > 90;
-}
-setInterval(() => { const n = Date.now(); for (const [k, v] of RL) if (n - v.t > 120000) RL.delete(k); }, 120000);
-const isAdmin = u => ADMIN_IDS.has(String(u.id));
+/* ---- HTTP ---- */
+const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type,X-Init-Data','Access-Control-Allow-Methods':'POST,GET,OPTIONS'};
+const IDX=[path.join(__dirname,'public','index.html'),path.join(__dirname,'index.html')].find(f=>fs.existsSync(f));
+http.createServer((req,res)=>{
+ const send=(c,t,o)=>{res.writeHead(c,Object.assign({'Content-Type':t},CORS,{'Cache-Control':'no-store'}));res.end(o)};
+ if(req.method==='OPTIONS')return send(204,'text/plain','');
+ const url=req.url.split('?')[0];
+ if(req.method==='GET'){if(url==='/health')return send(200,'text/plain','ok');
+  if((url==='/'||url==='/index.html')&&IDX)return send(200,'text/html; charset=utf-8',fs.readFileSync(IDX));return send(404,'text/plain','not found')}
+ if(req.method==='POST'&&url.startsWith('/api/')){let d='',big=0;req.on('data',c=>{d+=c;if(d.length>4e6){big=1;req.destroy()}});
+  req.on('end',async()=>{if(big)return;let b={};try{b=JSON.parse(d||'{}')}catch(e){}
+   try{send(200,'application/json',JSON.stringify(await route(url.slice(4),b,req.headers)))}catch(e){console.error(e);send(500,'application/json','{"ok":false}')}});return}
+ send(404,'text/plain','not found')}).listen(PORT,()=>console.log('Gift Game server on :'+PORT,TOKEN?'':'(НЕТ BOT_TOKEN!)'));
 
-/* ---------- методы API ---------- */
-const H = {
-  // вход в игру: создаёт игрока и (только для нового!) записывает, кто его пригласил
-  hello(u, b) {
-    let r = DB.users[u.id];
-    const isNew = !r;
-    if (isNew) r = DB.users[u.id] = newUser(u);
-    r.un = clean(u.username, 40);
-    r.name = clean(u.first_name || 'Игрок', 40);
-    r.last = Date.now();
-    const ref = String(b.ref || '');
-    if (isNew && /^\d{1,15}$/.test(ref) && ref !== String(u.id) && DB.users[ref] && !REFD.has(String(u.id))) {
-      DB.refs.push({ f: ref, t: String(u.id), c: 0, d: Date.now() });
-      REFD.add(String(u.id));
-    }
-    dirty = true;
-    if (isNew) flush();
-    return { ok: 1, botLink: BOT_LINK, total: count(), min: REF_MIN_SCORE, admin: isAdmin(u) ? 1 : 0 };
-  },
-
-  // игрок присылает свои очки/профиль
-  sync(u, b) {
-    const r = DB.users[u.id];
-    if (!r) return { error: 'hello first' };
-    r.score = clamp(b.score, 0, 1e9);
-    r.nick = clean(b.nick, 20);
-    const a = b.av || {}, s = b.st || {};
-    r.av = { e: clean(a.e, 8) || '🎅', g: clamp(a.g, 0, 5) };
-    r.st = { lvl: clamp(s.lvl, 1, 9999), open: clamp(s.open, 0, 1e9), kills: clamp(s.kills, 0, 1e9), best: clamp(s.best, 0, 1e9), accs: clamp(s.accs, 0, 999) };
-    r.un = clean(u.username, 40);
-    r.name = clean(u.first_name || 'Игрок', 40);
-    r.last = Date.now();
-    dirty = true;
-    return { ok: 1 };
-  },
-
-  top(u) {
-    const r = DB.users[u.id];
-    if (r) { r.last = Date.now(); dirty = true; }
-    const l = ranked(), i = l.findIndex(x => x.id === String(u.id));
-    return { ok: 1, top: l.slice(0, 20).map(pub), rank: i + 1, total: l.length };
-  },
-
-  // профиль другого игрока: по id или по username
-  user(u, b) {
-    let r = null;
-    if (b.id != null && /^\d{1,15}$/.test(String(b.id))) r = DB.users[String(b.id)];
-    else {
-      const q = clean(b.q, 40).replace(/^@/, '').toLowerCase();
-      if (q) r = Object.values(DB.users).find(x => x.un && x.un.toLowerCase() === q);
-    }
-    if (!r || r.ban) return { ok: 1, found: 0 };
-    const i = ranked().findIndex(x => x.id === r.id);
-    return { ok: 1, found: 1, p: Object.assign(pub(r), { rank: i + 1, st: r.st, last: r.last }) };
-  },
-
-  // забрать награды за приглашённых друзей (каждый засчитывается один раз)
-  'ref/claim'(u) {
-    const id = String(u.id);
-    let n = 0, claimed = 0, pending = 0;
-    for (const x of DB.refs) {
-      if (x.f !== id) continue;
-      if (x.c) { claimed++; continue; }
-      const t = DB.users[x.t];
-      if (t && !t.ban && t.score >= REF_MIN_SCORE) { x.c = 1; n++; claimed++; } else pending++;
-    }
-    if (n) { dirty = true; flush(); }
-    return { ok: 1, n, claimed, pending, min: REF_MIN_SCORE };
-  },
-
-  /* --- админ (только Telegram ID из ADMIN_IDS) --- */
-  'admin/list'(u) {
-    if (!isAdmin(u)) return { error: 'forbidden' };
-    const list = Object.values(DB.users).sort((a, b) => b.score - a.score).slice(0, 50).map(x => Object.assign(pub(x), { b: x.ban ? 1 : 0 }));
-    return { ok: 1, list, total: count() };
-  },
-  'admin/ban'(u, b) {
-    if (!isAdmin(u)) return { error: 'forbidden' };
-    const r = DB.users[String(b.id)];
-    if (!r) return { error: 'no user' };
-    r.ban = b.ban ? 1 : 0; RC.t = 0; dirty = true; flush();
-    return { ok: 1 };
-  }
-};
-
-/* ---------- HTTP ---------- */
-function readBody(req) {
-  return new Promise((ok, no) => {
-    let d = '', n = 0;
-    req.on('data', c => { n += c.length; if (n > 20000) { no(new Error('big')); req.destroy(); } else d += c; });
-    req.on('end', () => { try { ok(JSON.parse(d || '{}')); } catch (e) { no(e); } });
-    req.on('error', no);
-  });
-}
-function send(res, code, obj) {
-  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
-  res.end(JSON.stringify(obj));
-}
-
-http.createServer(async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
-  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-  const url = (req.url || '/').split('?')[0];
-
-  if (req.method === 'GET' && (url === '/' || url === '/index.html')) {
-    return fs.readFile(path.join(__dirname, 'index.html'), (e, buf) => {
-      if (e) { res.writeHead(404); return res.end('index.html не найден рядом с server.js'); }
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-      res.end(buf);
-    });
-  }
-  if (req.method === 'GET' && url === '/health') return send(res, 200, { ok: 1, players: count() });
-
-  if (req.method === 'POST' && url.startsWith('/api/')) {
-    const name = url.slice(5);
-    if (!Object.prototype.hasOwnProperty.call(H, name)) return send(res, 404, { error: 'unknown method' });
-    let b;
-    try { b = await readBody(req); } catch (e) { return send(res, 400, { error: 'bad request' }); }
-    const u = verify(b.initData);
-    if (!u) return send(res, 401, { error: 'auth' });
-    if (limited(u.id)) return send(res, 429, { error: 'too many requests' });
-    try { return send(res, 200, H[name](u, b)); }
-    catch (e) { console.error(e); return send(res, 500, { error: 'server' }); }
-  }
-  res.writeHead(404); res.end('not found');
-}).listen(PORT, () => console.log('Gift Game сервер запущен на порту ' + PORT + ' · игроков: ' + count()));
+/* ---- Telegram-бот (long polling) ---- */
+const tgApi=(m,b)=>fetch(`https://api.telegram.org/bot${TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+(async()=>{if(!TOKEN||E.RUN_BOT==='0')return;
+ if(PUBLIC)try{await tgApi('setChatMenuButton',{menu_button:{type:'web_app',text:'Играть',web_app:{url:PUBLIC}}})}catch(e){}
+ try{await tgApi('deleteWebhook')}catch(e){}
+ let off=0;for(;;){try{const r=await tgApi('getUpdates',{offset:off,timeout:25,allowed_updates:['message']});
+  for(const u of r.result||[]){off=u.update_id+1;const m=u.message;
+   if(m&&m.text&&m.text.startsWith('/start')&&PUBLIC)await tgApi('sendMessage',{chat_id:m.chat.id,text:'Привет! Открывай кейсы, апгрейди подарки и поднимайся в рейтинге.',reply_markup:{inline_keyboard:[[{text:'Играть',web_app:{url:PUBLIC}}]]}})}}
+  catch(e){await new Promise(r=>setTimeout(r,3000))}}})();
