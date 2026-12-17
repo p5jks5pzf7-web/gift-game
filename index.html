@@ -134,19 +134,56 @@ nav button svg{width:21px;height:21px}
 .bkf{display:flex;justify-content:space-between;font-size:12px;opacity:.9;text-transform:uppercase;gap:8px}.bkf span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ===== Тишка: заставка, меню, чат, шортс ===== */
-#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 70% at 50% 0,#3a1d86,#0b0a1f 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .6s,transform .6s}
-#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
-#splash .gar{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;width:100%}
-.sf{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.85;animation:sfall var(--d) linear var(--l) infinite}
+#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(90% 60% at 50% 40%,#2a0509 0%,#0d0204 60%,#000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .7s,transform .7s,filter .7s}
+#splash.out{opacity:0;transform:scale(1.12);filter:blur(5px);pointer-events:none}
+#eyes,#sfl{position:absolute;inset:0;pointer-events:none;z-index:1}
+.fog{position:absolute;inset:-20%;z-index:0;background:radial-gradient(40% 30% at 20% 70%,rgba(180,20,40,.2),transparent 70%),radial-gradient(45% 35% at 80% 55%,rgba(120,10,30,.24),transparent 70%);filter:blur(14px);animation:fogm 9s ease-in-out infinite alternate}
+@keyframes fogm{to{transform:translate(6%,-4%) scale(1.15)}}
+/* мёртвая гирлянда */
+#splash .gar{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;width:100%;z-index:4;border-bottom-color:#3a0a10}
+#splash .gar i{background:#4a0710;color:#ff1030;opacity:.18;animation:gdead 3.4s steps(1) infinite}
+#splash .gar i:nth-child(3n){animation-delay:-.9s}#splash .gar i:nth-child(3n+1){animation-delay:-2.1s}#splash .gar i:nth-child(5n){animation-delay:-1.5s}
+@keyframes gdead{0%,100%{opacity:.18;box-shadow:none}8%{opacity:.9;box-shadow:0 0 12px #ff1030}10%{opacity:.15;box-shadow:none}14%{opacity:.8;box-shadow:0 0 10px #ff1030}16%,70%{opacity:.18;box-shadow:none}74%{opacity:.6;box-shadow:0 0 8px #ff1030}76%{opacity:.15;box-shadow:none}}
+/* капли крови сверху */
+.sf{position:absolute;top:-30px;width:var(--s);height:calc(var(--s)*2.8);border-radius:50% 50% 50% 50%/30% 30% 70% 70%;background:linear-gradient(#d0001f,#6b0010);opacity:.75;animation:sfall var(--d) linear var(--l) infinite}
 @keyframes sfall{to{transform:translate(var(--x),105vh)}}
-.sw2{display:flex;position:relative;z-index:2}
-.sl{font-size:min(19vw,84px);font-weight:900;background:linear-gradient(180deg,#fff,#b9a3ff 60%,#ff9ad0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px #8b5cffaa);transform:translateY(-120vh) rotate(var(--r));animation:ldrop .9s cubic-bezier(.3,0,.5,1) var(--dl) forwards}
-@keyframes ldrop{0%{transform:translateY(-120vh) rotate(var(--r))}60%{transform:translateY(8px) rotate(0)}75%{transform:translateY(8px) scale(1.15,.8)}100%{transform:translateY(14px) rotate(0) scale(1)}}
-.mound{position:relative;z-index:3;width:min(80vw,380px);height:40px;margin-top:-22px;border-radius:50%;background:radial-gradient(#fff,#cfe3ff);box-shadow:0 0 30px #fff8;transform:scale(0);animation:mup .8s ease 1.4s forwards}
-@keyframes mup{to{transform:scale(1)}}
-.sld{position:relative;z-index:2;margin-top:34px;width:min(60vw,240px);text-align:center;color:var(--mut);font-size:13px;opacity:0;animation:fin .5s ease 1.2s forwards}
-.sld div{height:6px;border-radius:3px;background:rgba(255,255,255,.14);margin-top:8px;overflow:hidden}.sld i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b5cff,#ff4fa3);animation:ldb 1.9s ease 1.2s forwards}
-@keyframes ldb{to{width:100%}}
+/* глаза во тьме */
+.eye{position:absolute;display:flex;justify-content:space-between;width:var(--w);height:calc(var(--w)*.3);opacity:0;animation:eyeb var(--t) ease-in-out var(--dl) infinite}
+.eye i{width:38%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff 0 10%,#ff2a2a 22%,#a00000 62%,transparent 72%);box-shadow:0 0 12px 3px #ff1a1a88}
+@keyframes eyeb{0%,100%{opacity:0;transform:scaleY(.1)}8%{opacity:0}12%,40%{opacity:.95;transform:scaleY(1)}43%{transform:scaleY(.08)}47%,60%{opacity:.95;transform:scaleY(1)}66%{opacity:0}}
+/* слово */
+.sw2{display:flex;gap:.02em;position:relative;z-index:3;margin-top:-6vh;animation:beat 1.3s ease-in-out 2.7s infinite}
+.sl{position:relative;display:block;font-family:Georgia,"Times New Roman",serif;font-size:min(20vw,88px);line-height:1;opacity:0;animation:lapp .9s steps(1,end) var(--dl) forwards}
+.sl b{display:block;font-weight:900;background:linear-gradient(180deg,#ff3a4a 0%,#c1001a 45%,#5a0009 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #e0102099) drop-shadow(0 3px 0 #2a0005);animation:lgl 4.3s steps(1) var(--gd) infinite}
+@keyframes lapp{0%{opacity:0}10%{opacity:1;transform:translateX(-4px) skewX(-6deg)}18%{opacity:0}28%{opacity:1;transform:translateX(5px)}36%{opacity:.25}46%{opacity:1;transform:none}100%{opacity:1;transform:none}}
+@keyframes lgl{0%,91%,100%{transform:none}92%{transform:translate(-3px,1px) skewX(8deg)}94%{transform:translate(4px,-1px) skewX(-6deg)}96%{transform:none}}
+@keyframes beat{0%,100%{transform:scale(1)}8%{transform:scale(1.035)}16%{transform:scale(1)}24%{transform:scale(1.025)}32%{transform:scale(1)}}
+/* кровь стекает с букв */
+.sdr{position:absolute;top:78%;left:var(--x);width:var(--w);height:0;transform:translateX(-50%);border-radius:0 0 50% 50%;background:linear-gradient(90deg,#7a000f,#d0001f 45%,#7a000f);animation:drip var(--t) cubic-bezier(.4,.1,.5,1) calc(var(--dl) + .6s + var(--o)) forwards}
+.sdr:after{content:"";position:absolute;left:50%;bottom:-3px;width:calc(100% + 3px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6070,#c1001a 45%,#6b0010)}
+@keyframes drip{0%{height:0;opacity:0}8%{opacity:1}100%{height:var(--h);opacity:1}}
+/* когтистые царапины */
+.scr{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;filter:drop-shadow(0 0 4px #ff1030)}
+.scr path{fill:none;stroke:#b0001c;stroke-width:1;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;animation:scr .28s ease-out forwards}
+.scr path:nth-child(1){animation-delay:3.1s}.scr path:nth-child(2){animation-delay:3.22s}.scr path:nth-child(3){animation-delay:3.34s}
+@keyframes scr{0%{stroke-dashoffset:1;opacity:1}100%{stroke-dashoffset:0;opacity:.9}}
+/* лужа крови = прогресс загрузки */
+.pool{position:absolute;left:0;right:0;bottom:0;height:0;z-index:2;background:linear-gradient(#9a0014,#3a0008 70%,#1a0004);animation:prise 4.2s cubic-bezier(.4,0,.3,1) .8s forwards}
+.pool:before{content:"";position:absolute;left:0;right:0;top:-11px;height:12px;background:radial-gradient(circle at 12px 12px,#9a0014 11.5px,transparent 12.5px) 0 0/24px 12px repeat-x;animation:pw 2.2s linear infinite}
+@keyframes prise{to{height:16vh}}@keyframes pw{to{background-position:24px 0}}
+.sld{position:absolute;z-index:3;left:50%;bottom:calc(16vh + 28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(64vw,260px);text-align:center;color:#d59aa2;font-size:13px;letter-spacing:.5px;opacity:0;animation:sfi .6s ease 1s forwards}
+@keyframes sfi{to{opacity:1}}
+.sld span{display:inline-block;text-shadow:0 0 8px #ff1030aa}.sld span.gl{animation:tgl .25s steps(2)}
+@keyframes tgl{0%{transform:translateX(-3px);color:#ff1030}50%{transform:translateX(3px)}100%{transform:none}}
+.sld div{height:7px;border-radius:4px;background:#1a0408;border:1px solid #4a0a14;margin-top:9px;overflow:hidden}
+.sld i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6b0010,#e0102a);box-shadow:0 0 10px #ff1030;animation:ldb 4s linear .8s forwards}
+@keyframes ldb{0%{width:0}20%{width:18%}28%{width:18%}50%{width:52%}58%{width:52%}80%{width:86%}88%{width:86%}100%{width:100%}}
+/* мерцание света и виньетка с пульсом */
+.flk{position:absolute;inset:0;z-index:5;background:#000;opacity:0;pointer-events:none;animation:flk 4.7s steps(1) infinite}
+@keyframes flk{0%{opacity:0}9%{opacity:.5}9.8%{opacity:0}10.6%{opacity:.35}11.2%{opacity:0}43%{opacity:.6}44%{opacity:0}71%{opacity:.4}71.6%{opacity:0}72.4%{opacity:.55}73.2%{opacity:0}}
+.vig{position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(0,0,0,.85) 100%);animation:vp 1.3s ease-in-out 2.7s infinite}
+@keyframes vp{0%,100%{box-shadow:inset 0 0 80px rgba(160,0,20,0)}10%{box-shadow:inset 0 0 120px rgba(200,0,25,.45)}}
+@media (prefers-reduced-motion:reduce){#splash .flk,#splash .eye{display:none}.sl b{animation:none}.sw2,.vig{animation:none}}
 #mbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx);font-size:19px;padding:0}
 #mbk{position:fixed;inset:0;z-index:58;display:none}#mp{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:10px;z-index:59;width:210px;display:none;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border-radius:18px;background:rgba(23,18,51,.97);border:1px solid var(--ln);box-shadow:0 12px 30px #000a;animation:popin .25s ease}
 #mp button{background:var(--card);border:1px solid var(--ln);border-radius:12px;color:var(--tx);padding:9px 2px;font-size:12px}#mp button b{display:block;font-size:20px}
@@ -193,10 +230,37 @@ nav button svg{width:21px;height:21px}
 .wdk{position:relative;width:92px;height:92px;margin:0 auto 14px}.wdk i{position:absolute;inset:0;border-radius:50%;border:5px solid var(--ln);border-top-color:var(--gold);border-right-color:var(--gold);animation:wds 1.1s linear infinite}.wdk b{position:absolute;inset:0;display:grid;place-items:center;font-size:38px;animation:wdh 1.6s ease-in-out infinite}
 .wdl{text-align:left;margin:14px 6px 4px}.wdl div{opacity:0;transform:translateX(-12px);animation:wdi .5s forwards;padding:3px 0}.wdl div:nth-child(1){animation-delay:.5s}.wdl div:nth-child(2){animation-delay:1.1s}.wdl div:nth-child(3){animation-delay:1.7s}
 @keyframes wdf{from{opacity:0}}@keyframes wdp{from{opacity:0;transform:scale(.6) translateY(30px)}}@keyframes wds{to{transform:rotate(360deg)}}@keyframes wdh{50%{transform:scale(1.15) rotate(12deg)}}@keyframes wdi{to{opacity:1;transform:none}}
+/* ===== Коровка ===== */
+.cws{position:relative;height:216px;border-radius:18px;overflow:hidden;background:#2f3a50;margin-top:10px;--w:80px}
+.cwt{display:flex;height:100%;width:max-content;transition:transform .38s cubic-bezier(.3,.8,.3,1);will-change:transform}
+.cwx{flex:0 0 var(--w);width:var(--w);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:12px 0;border-right:3px dashed rgba(255,255,255,.28);background:linear-gradient(180deg,#3d4a63,#2b3447)}
+.cwx.s0{background:linear-gradient(180deg,#f2f8ff,#cfe2fa);border-right:4px solid #7b8aa6;justify-content:flex-end}
+.cwsn{font-size:34px;margin-bottom:8px}
+.cwv,.cwk{padding:2px 9px;border-radius:12px;font-weight:800;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cwv{background:rgba(8,10,34,.88);color:#fff}
+.cwk{background:#fff;color:#172033}
+.cwm{position:relative;width:min(15vw,56px);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,rgba(0,0,0,.3) 0 2px,transparent 2px 7px),radial-gradient(circle at 50% 35%,#8591a8,#3a4359);box-shadow:0 0 0 3px #252c3d,0 4px 10px rgba(0,0,0,.45);display:grid;place-items:center}
+.cwm:before{content:"";position:absolute;left:12%;right:12%;top:-4px;height:30%;border-radius:50%;background:#fff;opacity:.92}
+.cwm.ok{box-shadow:0 0 0 3px #2ecc71,0 0 16px #2ecc71aa}
+.cwm.boom{background:radial-gradient(circle,#ffd24a,#ff5a1f 60%,#7a1d0a);box-shadow:0 0 0 3px #ff5a1f,0 0 26px #ff5a1f;animation:cwb .5s ease}
+.cwm.boom:after{content:"💥";position:absolute;font-size:34px}
+@keyframes cwb{0%{transform:scale(.6)}50%{transform:scale(1.25)}}
+.cwc{position:absolute;left:calc(var(--w)/2);top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;display:grid;place-items:center;font-size:44px;z-index:3;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.cwc:before{content:"";position:absolute;top:-6px;left:4px;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:20px solid #e8283c;transform:rotate(-20deg);z-index:1}
+.cwc:after{content:"";position:absolute;top:-10px;left:-1px;width:9px;height:9px;border-radius:50%;background:#fff;z-index:1}
+.cwc.jump{animation:cwj .38s ease}
+@keyframes cwj{40%{transform:translateY(-22px) scale(1.12)}}
+.cwc.dead{transform:rotate(90deg);opacity:.85}
+.cwo{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+.cwr{padding:10px 18px;border-radius:16px;text-align:center;font-size:26px;font-weight:900;color:#fff;backdrop-filter:blur(4px);animation:popin .45s cubic-bezier(.2,1.6,.4,1) both}
+.cwr small{display:block;font-size:15px;font-weight:700}
+.cwr.w{background:rgba(30,160,90,.82)}.cwr.l{background:rgba(200,40,60,.84)}
+.mrow.cwd button{font-size:12px;padding:10px 0}
+.mrow button:disabled{opacity:.5}
 </style>
 </head>
 <body>
-<div id="splash" onclick="endSplash()"><div class="gar" id="sg"></div><div id="sfl"></div><div class="sw2" id="sw2"></div><div class="mound"></div><div class="sld">Загрузка игры…<div><i></i></div></div></div>
+<div id="splash" onclick="endSplash()"><div class="fog"></div><div id="eyes"></div><div id="sfl"></div><div class="gar" id="sg"></div><svg class="scr" viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M62 -4 C70 28 76 58 84 104"/><path pathLength="1" d="M72 -4 C80 28 86 58 94 104"/><path pathLength="1" d="M82 -4 C90 28 96 58 104 104"/></svg><div class="sw2" id="sw2"></div><div class="sld"><span id="sldt">Загрузка…</span><div><i></i></div></div><div class="pool"></div><div class="flk"></div><div class="vig"></div></div>
 <canvas id="snow"></canvas>
 <div class="gar" id="gar"></div>
 <header><div><h1 id="ttl">Gift Game</h1><div class="onl"><i></i><span id="onl">34</span> онлайн</div></div><div class="hr"><div class="coin" id="co">0</div><div class="hav" id="hav" onclick="go('prof')"></div></div></header>
@@ -238,7 +302,11 @@ const lvl=()=>Math.floor(Math.sqrt(S.xp/50))+1;
 const vib=()=>{if(!S.set.vib)return;try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');else navigator.vibrate&&navigator.vibrate(30)}catch(e){}};
 function toast(m){const t=$('#toast');t.innerHTML=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)}
 function add(n,xp){S.coins+=n;S.xp+=xp||0;if(n>0)S.st.earned+=n;save();top_()}
-function top_(){const co=$('#co'),nv=Math.floor(S.coins);if(top_.p!=null&&nv!==top_.p){co.classList.remove('pop','dip');void co.offsetWidth;co.classList.add(nv>top_.p?'pop':'dip')}top_.p=nv;cardUpd();co.innerHTML='<svg class="si" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.8.7-5.1 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.3 9l6.8-.7z"/></svg>'+nv;const b=$('#bn');b.style.display=S.adm.banner?'block':'none';b.textContent='📢 '+S.adm.banner}
+/* 1 000 000 -> 1м, 1 000 000 000 -> 1 млрд, дальше трлн */
+function fmtC(n){n=Math.floor(+n||0);const neg=n<0;if(neg)n=-n;let r=null;
+ for(const [v,s] of [[1e15,' квдр'],[1e12,' трлн'],[1e9,' млрд'],[1e6,'м']]){if(n>=v){r=String(Math.floor(n/v*100)/100).replace('.',',')+s;break}}
+ if(r==null)r=n.toLocaleString('ru-RU');return(neg?'-':'')+r}
+function top_(){const co=$('#co'),nv=Math.floor(S.coins);if(top_.p!=null&&nv!==top_.p){co.classList.remove('pop','dip');void co.offsetWidth;co.classList.add(nv>top_.p?'pop':'dip')}top_.p=nv;cardUpd();co.innerHTML='<svg class="si" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.8.7-5.1 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.3 9l6.8-.7z"/></svg>'+fmtC(nv);const b=$('#bn');b.style.display=S.adm.banner?'block':'none';b.textContent='📢 '+S.adm.banner}
 
 /* ---- данные ---- */
 const R={c:['Обычный','#9aa7b8'],r:['Редкий','#4da3ff'],e:['Эпик','#b66bff'],l:['Легенда','#ffc83d']};
@@ -583,9 +651,9 @@ function pickBg(inp){const f=inp.files&&inp.files[0];if(!f)return;const fr=new F
 function delBg(){S.bg='';save();fx();setv()}
 const CARD_GOAL=1e10;
 const pcT=p=>(p<1?p.toFixed(p<.01?5:2):Math.floor(p))+'%';
-function cardUpd(){const a=$('#bkv');if(!a)return;const bal=Math.floor(S.coins),pc=Math.min(100,bal/CARD_GOAL*100);a.textContent=bal.toLocaleString('ru-RU');$('#bkp').textContent=pcT(pc);$('#bkr').style.width=pc+'%'}
+function cardUpd(){const a=$('#bkv');if(!a)return;const bal=Math.floor(S.coins),pc=Math.min(100,bal/CARD_GOAL*100);a.textContent=fmtC(bal);$('#bkp').textContent=pcT(pc);$('#bkr').style.width=pc+'%'}
 function cardH(){const id=String(tgu?tgu.id:pid()).padStart(8,'0'),bal=Math.floor(S.coins),pc=Math.min(100,bal/CARD_GOAL*100),f=n=>n.toLocaleString('ru-RU'),st='<svg class="si" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.8.7-5.1 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.3 9l6.8-.7z"/></svg>';
-return `<div class="bk full"><div class="bkt"><b>GIFT BANK</b><span class="chip"></span></div><div class="bkn">•••• •••• •••• ${id.slice(-4)}</div><div class="bkb"><small>Баланс карты</small><b>${st}<span id="bkv">${f(bal)}</span></b></div><div class="bkf"><span>${esc(S.nick||(tgu?tgu.first_name:'Player'))}</span><span>12/27</span></div></div><div class="card full"><div class="row"><span class="mut">До ${f(CARD_GOAL)}</span><b id="bkp">${pcT(pc)}</b></div><div class="bar" style="margin-top:8px"><i id="bkr" style="width:${pc}%"></i></div><div style="margin-top:10px">Когда карта пополнится до ${f(CARD_GOAL)} монет, подарок будет в виде аккаунта с Premium на 1 год! Или же 1000 звёзд!<div class="mut" style="margin-top:6px">📅 Результаты будут подведены в 2027 году.</div></div></div>`}
+return `<div class="bk full"><div class="bkt"><b>GIFT BANK</b><span class="chip"></span></div><div class="bkn">•••• •••• •••• ${id.slice(-4)}</div><div class="bkb"><small>Баланс карты</small><b>${st}<span id="bkv">${fmtC(bal)}</span></b></div><div class="bkf"><span>${esc(S.nick||(tgu?tgu.first_name:'Player'))}</span><span>12/27</span></div></div><div class="card full"><div class="row"><span class="mut">До ${f(CARD_GOAL)}</span><b id="bkp">${pcT(pc)}</b></div><div class="bar" style="margin-top:8px"><i id="bkr" style="width:${pc}%"></i></div><div style="margin-top:10px">Когда карта пополнится до ${f(CARD_GOAL)} монет, подарок будет в виде аккаунта с Premium на 1 год! Или же 1000 звёзд!<div class="mut" style="margin-top:6px">📅 Результаты будут подведены в 2027 году.</div></div></div>`}
 function pvH(){return `<div class="pv" style="background:${GR[AV_().g]}">${S.pic?`<img src="${S.pic}" alt="">`:AV_().e}</div>`}
 function pickPic(inp){const f=inp.files&&inp.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),n=160;c.width=c.height=n;const q=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,n,n);S.pic=c.toDataURL('image/jpeg',.82);save();prof();toast('Фото обновлено')};im.src=fr.result};fr.readAsDataURL(f)}
 function delPic(){S.pic='';save();prof()}
@@ -622,7 +690,7 @@ const wdUser=v=>{v=String(v||'').trim().replace(/^https?:\/\/t\.me\//i,'').repla
 function wdChk(){let ch=0;WDL().forEach(l=>{if(l.s=='no'&&!l.rf){l.rf=1;S.coins+=l.c;ch=1;toast('Заявка отклонена — монеты возвращены')}});if(ch){save();top_()}}
 async function wdSync(){const r=await api('/withdraw/my',{});if(!r||!r.ok||!Array.isArray(r.list))return;let ch=0;r.list.forEach(x=>{const l=WDL().find(y=>y.id==x.id);if(l&&x.s&&x.s!=l.s){l.s=x.s;ch=1}});wdChk();if(ch){save();if(tab=='wd')wdPage()}}
 function wdPage(){wdChk();const L=WDL(),u=S.wdu||uname(),mn=WD_MIN*WD_K;
-$('#v').innerHTML=`<div class="card full"><div class="row"><b>⭐ Вывод звёзд Telegram</b><span class="mut">баланс ${wdF(Math.floor(S.coins))}</span></div><div class="mut" style="margin:6px 0 10px;line-height:1.5">Вывод доступен от ${wdF(mn)} монет. Курс: <b>${wdF(WD_K*100)} монет = 100 ⭐</b>. Например, 200 ⭐ = ${wdF(200*WD_K)} монет. Монеты списываются сразу после отправки заявки.</div><input id="wdu" placeholder="Ваш @username в Telegram" autocapitalize="off" autocomplete="off" value="${esc(u?'@'+u.replace(/^@/,''):'')}" oninput="wdUpd()"><input id="wdn" type="number" inputmode="numeric" min="${WD_MIN}" placeholder="Сколько ⭐ вывести (от ${WD_MIN})" value="${WD_MIN}" oninput="wdUpd()"><div class="row" style="margin-top:8px"><span class="mut">Спишется</span><b id="wdc" style="color:var(--gold)"></b></div><button class="btn g" id="wdg" onclick="wdSubmit()">Отправить заявку</button></div>
+$('#v').innerHTML=`<div class="card full"><div class="row"><b>⭐ Вывод звёзд Telegram</b><span class="mut">баланс ${fmtC(S.coins)}</span></div><div class="mut" style="margin:6px 0 10px;line-height:1.5">Вывод доступен от ${wdF(mn)} монет. Курс: <b>${wdF(WD_K*100)} монет = 100 ⭐</b>. Например, 200 ⭐ = ${wdF(200*WD_K)} монет. Монеты списываются сразу после отправки заявки.</div><input id="wdu" placeholder="Ваш @username в Telegram" autocapitalize="off" autocomplete="off" value="${esc(u?'@'+u.replace(/^@/,''):'')}" oninput="wdUpd()"><input id="wdn" type="number" inputmode="numeric" min="${WD_MIN}" placeholder="Сколько ⭐ вывести (от ${WD_MIN})" value="${WD_MIN}" oninput="wdUpd()"><div class="row" style="margin-top:8px"><span class="mut">Спишется</span><b id="wdc" style="color:var(--gold)"></b></div><button class="btn g" id="wdg" onclick="wdSubmit()">Отправить заявку</button></div>
 <div class="card full"><b>Мои заявки</b>${L.length?L.map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--ln)"><span><b>⭐ ${x.n}</b> → @${esc(x.u)}<br><span class="mut" style="font-size:12px">${new Date(x.t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · −${wdF(x.c)}</span></span><span style="font-size:13px;text-align:right">${wdSt[x.s]||x.s}</span></div>`).join(''):'<div class="mut" style="margin-top:6px">Заявок пока нет</div>'}</div>`;wdUpd();wdSync()}
 function wdUpd(){const n=Math.floor(+($('#wdn')||{}).value||0),c=n*WD_K,b=$('#wdg');if(!b)return;$('#wdc').textContent=wdF(c)+' монет';const bad=!wdUser($('#wdu').value)?'Введите корректный @username':n<WD_MIN?'Минимум '+WD_MIN+' ⭐':c>S.coins?'Не хватает монет':'';b.disabled=!!bad;b.textContent=bad||'Отправить заявку · ⭐'+n}
 function wdSubmit(){const u=wdUser($('#wdu').value),n=Math.floor(+$('#wdn').value||0),c=n*WD_K;if(!u)return toast('Введите корректный @username');if(n<WD_MIN)return toast('Минимум '+WD_MIN+' ⭐ (1 млрд монет)');if(c>S.coins)return toast('Не хватает монет');if(WDL().filter(x=>x.s=='wait').length>=3)return toast('Не больше 3 заявок на рассмотрении');
@@ -673,22 +741,27 @@ theme();fx();top_();nav();hdAv();cases();
 (function(){
 /* заставка */
 $('#sg').innerHTML='<i></i>'.repeat(18);
-$('#sw2').innerHTML='Тишка'.split('').map((c,i)=>`<span class="sl" style="--dl:${.15+i*.2}s;--r:${(Math.random()*80-40)|0}deg">${c}</span>`).join('');
-$('#sfl').innerHTML=Array.from({length:42},()=>`<span class="sf" style="left:${Math.random()*100}%;--s:${2+Math.random()*4}px;--d:${4+Math.random()*5}s;--l:-${Math.random()*6}s;--x:${(Math.random()*60-30)|0}px"></span>`).join('');
-window.endSplash=()=>{const e=$('#splash');if(!e||e.dataset.x)return;e.dataset.x=1;e.classList.add('out');setTimeout(()=>e.remove(),700)};
-setTimeout(endSplash,3400);
+/* капли, стекающие с каждой буквы: [x%, ширина, длина, время, сдвиг] */
+const _DR=[[[47,7,95,3.2,.2]],[[20,5,60,2.4,.5],[76,6,120,3.4,.1]],[[17,5,80,2.8,.3],[50,7,50,2,.9],[83,5,110,3.6,.2]],[[22,6,130,3.8,0],[60,4,45,2,1]],[[30,5,70,2.6,.6],[74,6,100,3.2,.3]]];
+$('#sw2').innerHTML='Тишка'.split('').map((c,i)=>`<span class="sl" style="--dl:${(.5+i*.45).toFixed(2)}s;--gd:${(Math.random()*3).toFixed(1)}s"><b>${c}</b>${_DR[i].map(d=>`<i class="sdr" style="--x:${d[0]}%;--w:${d[1]}px;--h:${d[2]}px;--t:${d[3]}s;--o:${d[4]}s"></i>`).join('')}</span>`).join('');
+$('#sfl').innerHTML=Array.from({length:34},()=>`<span class="sf" style="left:${Math.random()*100}%;--s:${2+Math.random()*3}px;--d:${3.5+Math.random()*4}s;--l:-${Math.random()*6}s;--x:${(Math.random()*20-10)|0}px"></span>`).join('');
+$('#eyes').innerHTML=Array.from({length:6},()=>`<span class="eye" style="left:${6+Math.random()*80}%;top:${Math.random()<.5?8+Math.random()*20:64+Math.random()*14}%;--w:${34+Math.random()*34|0}px;--t:${3.5+Math.random()*3}s;--dl:${(.6+Math.random()*3).toFixed(1)}s"><i></i><i></i></span>`).join('');
+[[0,'Загрузка…'],[1500,'Что-то просыпается…'],[2600,'Не оглядывайся…'],[3600,'Оно уже рядом…'],[4400,'Добро пожаловать…']].forEach(([t,s])=>setTimeout(()=>{const e=$('#sldt');if(!e)return;e.textContent=s;e.classList.remove('gl');void e.offsetWidth;e.classList.add('gl')},t));
+[0,1,2,3,4].forEach(i=>setTimeout(()=>{try{vib()}catch(e){}},600+i*450));
+window.endSplash=()=>{const e=$('#splash');if(!e||e.dataset.x)return;e.dataset.x=1;e.classList.add('out');setTimeout(()=>e.remove(),750)};
+setTimeout(endSplash,5000);
 $('#ttl').textContent='Тишка';document.title='Тишка';
 })();
 
 /* ===== меню и нижняя панель ===== */
-const MORE=()=>[['accs','📱','Акки'],['cal','🎄','Календарь'],['mem','🃏','Мемори'],['top','🏆','Рейтинг'],['soc','👤','Профиль'],['shop','🛍','Магазин'],['ai','✨','ИИ'],['hdz','📚','ГДЗ'],['set','⚙️','Настройки']].concat(isAdmin()?[['adm','🛡️','Админ']]:[]);
+const MORE=()=>[['cow','🐮','Коровка'],['accs','📱','Акки'],['cal','🎄','Календарь'],['mem','🃏','Мемори'],['top','🏆','Рейтинг'],['soc','👤','Профиль'],['shop','🛍','Магазин'],['ai','✨','ИИ'],['hdz','📚','ГДЗ'],['set','⚙️','Настройки']].concat(isAdmin()?[['adm','🛡️','Админ']]:[]);
 function nav(){const t=[['cases',ico('cases'),'Кейсы'],['up',ico('up'),'Апгрейд'],['plane','✈️','Самолёт'],['shoot','🔫','Бой'],['chat','💬','Чат']],n=$('#nav');n.style.gridTemplateColumns='repeat(5,1fr)';n.innerHTML=t.map(x=>`<button class="${tab==x[0]?'on':''}" onclick="go('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join('');
  const m=$('#mbtn');if(m)m.style.color=MORE().some(x=>x[0]==tab)?'var(--ac)':''}
 (function(){const b=document.createElement('button');b.id='mbtn';b.textContent='☰';b.onclick=menu;$('.hr').insertBefore(b,$('.hr').firstChild);
  const k=document.createElement('div');k.id='mbk';k.onclick=closeMenu;const p=document.createElement('div');p.id='mp';document.body.append(k,p)})();
 function menu(){const p=$('#mp');if(p.style.display=='grid')return closeMenu();p.innerHTML=MORE().map(x=>`<button onclick="go('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join('');p.style.display='grid';$('#mbk').style.display='block'}
 function closeMenu(){$('#mp').style.display='none';$('#mbk').style.display='none'}
-const _go=go;go=function(t){if(busy)return;closeMenu();if(t=='pre'){SHT.t='pre';t='shop'}if(t=='soc'||t=='shop'||t=='chat'){G&&(G.run=false);tab=t;nav();({soc:socPg,shop:shopPg,chat:chatPg})[t]();pgFade();return}_go(t)};
+const _go=go;go=function(t){if(busy)return;closeMenu();if(t=='pre'){SHT.t='pre';t='shop'}if(t=='soc'||t=='shop'||t=='chat'||t=='cow'){G&&(G.run=false);tab=t;nav();({soc:socPg,shop:shopPg,chat:chatPg,cow:cwPg})[t]();pgFade();return}_go(t)};
 
 /* ===== префиксы и ник ===== */
 const PRE={new:['Новичок','#9aa7b8',0],prem:['⭐ PREMIUM','linear-gradient(90deg,#ffc83d,#ff8a3d)',2000],don:['💎 ДОНАТ','linear-gradient(90deg,#27e1a0,#16a3d9)',5000],vip:['👑 VIP','linear-gradient(90deg,#8b5cff,#ff4fa3)',10000],santa:['🎅 САНТА','linear-gradient(90deg,#ff3b4e,#ffb3b3)',20000],adm:['🛡️ АДМИН','linear-gradient(90deg,#ff3b4e,#8b5cff)',-1]};
@@ -711,7 +784,7 @@ function buyPre(k){const p=PRE[k][2];if(p<0)return toast('Только для а
 const ytId=u=>{const m=String(u||'').match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/);return m?m[1]:''};
 const hm=t=>new Date(t).toTimeString().slice(0,5);
 const hs=x=>[...String(x)].reduce((a,c)=>a+c.charCodeAt(0),0);
-function chatSeed(){S.chat=(S.chat||[]).filter(m=>m.u=='me'&&m.d==null)}
+function chatSeed(){S.chat=(S.chat||[]).filter(m=>m.mid)}
 const fmtD=s=>(s/60|0)+':'+String(s%60).padStart(2,'0');
 function wave(id,n){return Array.from({length:n},(_,i)=>`<i style="height:${6+(hs(id)*(i+3)*7)%20}px"></i>`).join('')}
 function msg(m){const me=m.u=='me',g=GR[hs(m.n)%GR.length];let body='';
@@ -720,15 +793,20 @@ function msg(m){const me=m.u=='me',g=GR[hs(m.n)%GR.length];let body='';
  return `<div class="tm ${me?'me':''}" ondblclick="lkP('${m.id}')">${me?'':`<div class="tav" style="background:${g}">${esc([...m.n][0]||'?')}</div>`}<div class="tb"><div class="tn">${nickH(m.n,m.p,m.c)}</div>${m.num?`<div>${numB(m.num)}</div>`:''}${body}<div class="tmeta"><span class="rx" onclick="lkP('${m.id}')">${m.lk?'❤️':'🤍'}${m.likes?' '+m.likes:''}</span><span>${hm(m.t)}</span></div></div></div>`}
 function chatPg(keep){const sc=keep&&$('#tms')?$('#tms').scrollTop:null;chatSeed();
  $('#v').innerHTML=`<div class="tg full"><div class="th"><div class="tav" style="background:${GR[0]};width:38px;height:38px">🎄</div><div style="flex:1;min-width:0"><b>Чат игроков</b><div class="mut" style="font-size:12px">${ON} онлайн</div></div><button class="rb g" style="width:38px;height:38px;flex:0 0 38px" onclick="go('soc')">👤</button><button class="btn" style="width:auto;margin:0;padding:8px 12px;font-size:13px" onclick="go('shop')">🛍 Магазин</button></div>
- <div class="tmsgs" id="tms">${S.chat.slice().reverse().map(msg).join('')}</div>
+ <div class="tmsgs" id="tms">${chatAll().map(msg).join('')}</div>
  <div id="lnk" style="display:none;padding:6px 8px 0;background:rgba(23,18,51,.95)"><input id="cv2" placeholder="Ссылка на видео YouTube" style="margin:0" oninput="rbUp()"></div>
  <div class="tc" id="cmp"><label class="rb g" style="display:grid;place-items:center;margin:0">📎<input type="file" accept="image/*,video/*" hidden onchange="pickMedia(this,0,1)"></label><button class="rb g" onclick="const l=$('#lnk');l.style.display=l.style.display=='block'?'none':'block'">🎬</button><textarea id="cm" rows="1" maxlength="280" placeholder="Сообщение" oninput="rbUp()"></textarea><button class="rb" id="rb" onclick="rbGo()">➤</button></div></div>`;
- const t=$('#tms');t.scrollTop=sc!=null?sc:t.scrollHeight;fillMedia()}
+ const t=$('#tms');t.scrollTop=sc!=null?sc:t.scrollHeight;fillMedia();chatPoll(!keep)}
 function rbUp(){}
 function shareAch(){$('#cm').value=`🏆 Мои достижения: уровень ${lvl()}, кейсов ${S.st.open}, рекорд боя ${S.st.best}, подарков ${S.inv.length}, очков ${rt()}`;rbUp()}
 function push(m){const P=PR();Object.assign(m,{id:'m'+Date.now(),u:'me',n:myNick(),p:P.cur,c:P.nc,num:pubNumStr(),t:Date.now(),likes:0,lk:0});S.chat.unshift(m);S.chat=S.chat.slice(0,40);let v=0;S.chat.forEach(x=>{if(x.vo&&++v>6)x.vo=''});save();add(0,3);chatPg()}
-function rbGo(){const tx=($('#cm').value||'').trim(),v=($('#cv2').value||'').trim();if(!tx&&!v)return;const id=ytId(v);if(v&&!id)return toast('Не похоже на ссылку YouTube');push({tx:tx||'🎬 Видео',vid:id})}
-function lkP(id){const m=S.chat.find(x=>x.id==id);if(!m)return;m.lk=!m.lk;m.likes+=m.lk?1:-1;save();vib();chatPg(1)}
+const CH={list:[],err:'',k:''};
+const chatAll=()=>CH.list.concat(S.chat||[]).sort((a,b)=>a.t-b.t);
+function chatDraw(stick){const t=$('#tms');if(!t)return;const near=t.scrollHeight-t.scrollTop-t.clientHeight<80;t.innerHTML=chatAll().map(msg).join('')+(CH.err?`<div class="mut" style="text-align:center;padding:8px">${CH.err}</div>`:'');if(stick||near)t.scrollTop=t.scrollHeight;fillMedia()}
+async function chatPoll(first){if(tab!='chat')return;const r=await api('/chat/list',{});if(tab!='chat')return;if(!r||!r.ok){const e=(tg&&tg.initData)?'Нет связи с чат-сервером':'Откройте игру в Telegram, чтобы видеть общий чат';if(CH.err!==e||first){CH.err=e;chatDraw(first)}return}const me=String(myId()),nl=(r.msgs||[]).map(m=>Object.assign(m,{u:String(m.uid)==me?'me':'o'})),k=JSON.stringify(nl.map(m=>m.id+':'+(m.likes||0)+':'+(m.lk?1:0))),bad=!!CH.err;CH.err='';CH.list=nl;if(k!==CH.k||first||bad){CH.k=k;chatDraw(first)}}
+setInterval(()=>{if(tab=='chat'&&!document.hidden)chatPoll()},4000);
+async function rbGo(){const tx=($('#cm').value||'').trim(),v=($('#cv2').value||'').trim();if(!tx&&!v)return;const id=ytId(v);if(v&&!id)return toast('Не похоже на ссылку YouTube');const b=$('#rb');b.disabled=true;const P=PR(),r=await api('/chat/send',{tx:tx||'🎬 Видео',vid:id,nick:myNick(),p:P.cur,c:P.nc,num:pubNumStr()});if(b)b.disabled=false;if(!r||!r.ok)return toast(tg&&tg.initData?((r&&r.err)||'Не отправлено: нет связи с сервером'):'Откройте игру в Telegram');const c=$('#cm'),c2=$('#cv2');if(c)c.value='';if(c2)c2.value='';add(0,3);chatPoll(1)}
+function lkP(id){const m=CH.list.find(x=>x.id==id)||(S.chat||[]).find(x=>x.id==id);if(!m)return;m.lk=!m.lk;m.likes=Math.max(0,(m.likes||0)+(m.lk?1:-1));if(CH.list.includes(m))api('/chat/like',{id:m.id,on:m.lk?1:0});save();vib();chatDraw()}
 
 /* ===== вложения в чат ===== */
 const DBo=()=>new Promise((res,rej)=>{const r=indexedDB.open('tishka',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>res(r.result);r.onerror=rej});
@@ -766,6 +844,66 @@ function shopPg(){const s=SP(),P=PR(),T=SHT.t;let b='';
  <div class="card full"><div class="row"><b>🛍 Магазин профиля</b><span class="mut">⭐ ${Math.floor(S.coins)}</span></div><div class="shtb">${[['bg','🖼 Фон'],['nc','🎨 Цвет ника'],['fr','⭕ Рамка'],['pre','🏷 Префиксы']].map(x=>`<b class="${T==x[0]?'on':''}" onclick="SHT.t='${x[0]}';shopPg()">${x[1]}</b>`).join('')}</div>${b}</div>`;covFill()}
 function socTop(){const P=PR();return `<div class="card full pf">${covH()}<div style="margin-top:-52px">${pvH()}</div><div style="text-align:center">${nickH(myNick(),P.cur,P.nc)}</div>${pubNumStr()?`<div style="text-align:center;margin-top:4px">${numB(pubNumStr())}</div>`:''}<div class="mut" style="text-align:center;margin:6px 0">${esc(S.bio||'Расскажи о себе ✍️')}</div><div class="soc" style="margin-top:10px"><div><b>${lvl()}</b>уровень</div><div><b>${S.st.open}</b>кейсов</div><div><b>${S.inv.length}</b>подарков</div></div><div class="row" style="margin-top:12px"><button class="btn s" style="font-size:13px;padding:10px 4px" onclick="profSheet()">✏️ Профиль</button><button class="btn" style="font-size:13px;padding:10px 4px" onclick="go('shop')">🛍 Магазин</button></div></div>`}
 function socPg(){$('#v').innerHTML=socTop()+numCard();covFill()}
+
+/* ===== Коровка ===== */
+/* Идти через люки: на каждом шаге есть шанс провалиться. Шанс пройти шаг = p, множитель шага n = 95% / p^n
+   (то есть шанс дойти до ×M всегда = 95% / M, как в «Самолёте»). Точка провала выбирается случайно до первого шага. */
+const CWR=.95;
+const CWD={easy:{n:'Лёгкая',p:.94,max:30},mid:{n:'Средняя',p:.88,max:24},hard:{n:'Тяжёлая',p:.78,max:20},hc:{n:'Хардкор',p:.6,max:12}};
+let CW={d:CWD[S.cwd]?S.cwd:'mid',bet:Math.max(10,Math.floor(S.cwb||100)),run:0,n:0,die:0,lock:0,w:80,ended:0};
+const cwM=(n,d)=>{const c=CWD[d||CW.d];return n<1?1:Math.floor(CWR/Math.pow(c.p,n)*100)/100};
+const cwPay=n=>Math.floor(CW.bet*cwM(n));
+function cwPg(){
+ $('#v').innerHTML=`<div class="card full"><div class="row"><b>🐮 Коровка</b><span class="mut" id="cwinf" style="font-size:12px"></span></div>
+ <div class="cws" id="cws"><div class="cwt" id="cwt"></div><div class="cwc" id="cwc">🐮</div><div class="cwo" id="cwo"></div></div><div class="phist" id="cwh"></div></div>
+ <div class="card full"><div class="row"><span class="mut">Ставка ⭐</span><span class="mut" id="cwbf"></span></div>
+ <input id="cwb" type="number" inputmode="numeric" min="10" step="10" value="${CW.bet}" oninput="cwBet(this.value)">
+ <div class="mrow" id="cwq"><button onclick="cwQ('h')">½</button><button onclick="cwQ('d')">×2</button><button onclick="cwQ(100)">100</button><button onclick="cwQ('m')">МАКС</button></div>
+ <div class="mrow cwd" id="cwd" style="margin-top:0">${Object.keys(CWD).map(k=>`<button data-d="${k}" class="${CW.d==k?'on':''}" onclick="cwDif('${k}')">${CWD[k].n}</button>`).join('')}</div></div>
+ <div class="card full" style="padding:10px"><div id="cwbtn"></div></div>
+ <div class="card full mut" style="font-size:12px">Корова идёт по люкам: жмите «Вперёд» — каждый шаг увеличивает множитель, но на любом люке можно провалиться. Успейте нажать «Забрать» до этого. Чем выше сложность, тем больше иксы и тем опаснее путь. Провал — ставка сгорает (закрыли игру во время раунда — ставка тоже сгорает).</div>`;
+ CW.ended=0;cwBuild();cwHist();cwBtn();cwInf();cwLock(CW.run);cwBet(CW.bet,1)}
+function cwSize(){const s=$('#cws');if(!s)return;CW.w=Math.max(60,s.clientWidth/4);s.style.setProperty('--w',CW.w+'px')}
+function cwInf(){const e=$('#cwinf');if(!e)return;const c=CWD[CW.d];e.textContent='шанс шага '+Math.round(c.p*100)+'% · макс ×'+cwM(c.max).toFixed(2)}
+function cwBuild(){const t=$('#cwt');if(!t)return;cwSize();const c=CWD[CW.d];
+ let h='<div class="cwx s0"><div class="cwsn">🎄</div></div>';
+ for(let n=1;n<=c.max;n++){const m=cwM(n);h+=`<div class="cwx"><div class="cwv">⭐${fmtC(Math.floor(CW.bet*m))}</div><div class="cwm" id="cwm${n}"></div><div class="cwk">×${m.toFixed(2)}</div></div>`}
+ t.style.transition='none';t.style.transform='translateX(0)';t.innerHTML=h;void t.offsetWidth;t.style.transition='';
+ const cow=$('#cwc');if(cow)cow.className='cwc'}
+function cwMove(inst){const t=$('#cwt');if(!t)return;if(inst)t.style.transition='none';t.style.transform='translateX('+(-CW.n*CW.w)+'px)';if(inst){void t.offsetWidth;t.style.transition=''}}
+addEventListener('resize',()=>{if(tab=='cow'){cwSize();cwMove(1)}});
+function cwHist(){const e=$('#cwh');if(!e)return;e.innerHTML=(S.cwh||[]).slice(0,8).map(x=>x?`<span class="ch" style="color:${x<1.5?'#6db6ff':x<5?'#2ecc71':'#ffd24a'}">×${x.toFixed(2)}</span>`:`<span class="ch" style="color:#ff6b7a">💥</span>`).join('')}
+function cwLock(on){const i=$('#cwb');if(i)i.disabled=!!on;document.querySelectorAll('#cwq button,#cwd button').forEach(b=>b.disabled=!!on)}
+function cwBtn(){const e=$('#cwbtn');if(!e)return;
+ if(CW.run){const ok=!CW.lock;
+  e.innerHTML=`<div style="display:flex;gap:8px"><button class="btn" style="margin:0" ${ok?'':'disabled'} onclick="cwGo()">➜ Вперёд<br><small style="font-weight:500">×${cwM(CW.n+1).toFixed(2)}</small></button><button class="btn g" style="margin:0;background:linear-gradient(180deg,#ffb020,#e07b00)" ${ok&&CW.n>0?'':'disabled'} onclick="cwCash()">💰 Забрать<br><small style="font-weight:500">${CW.n>0?'⭐'+fmtC(cwPay(CW.n)):'сделайте шаг'}</small></button></div>`;return}
+ const bi=$('#cwb'),bet=Math.floor(+(bi?bi.value:CW.bet)||0),bad=bet<10?'Ставка от ⭐10':bet>S.coins?'Не хватает ⭐':'';
+ e.innerHTML=`<button class="btn g" style="margin:0" ${bad?'disabled':''} onclick="cwStart()">${bad||((CW.ended?'🐮 Играть снова':'🐮 Начать игру')+' · ⭐'+fmtC(bet))}</button>`}
+function cwBet(v,keep){if(CW.run)return;CW.bet=Math.max(0,Math.floor(+v||0));S.cwb=CW.bet;save();
+ const f=$('#cwbf');if(f)f.textContent=CW.bet>=1e6?'= '+fmtC(CW.bet):'';
+ if(!keep){cwBuild();cwBtn()}}
+function cwQ(k){if(CW.run)return;let b=CW.bet||0;b=k=='h'?Math.floor(b/2):k=='d'?b*2:k=='m'?Math.floor(S.coins):k;b=Math.max(10,Math.min(b,Math.max(10,Math.floor(S.coins))));const i=$('#cwb');if(i)i.value=b;cwBet(b)}
+function cwDif(d){if(CW.run||!CWD[d])return;CW.d=d;S.cwd=d;save();document.querySelectorAll('#cwd button').forEach(b=>b.classList.toggle('on',b.dataset.d==d));$('#cwo').innerHTML='';cwBuild();cwInf();cwBtn()}
+function cwStart(){if(CW.run||busy)return;const bet=Math.floor(+$('#cwb').value||0);
+ if(bet<10)return toast('Минимальная ставка ⭐10');if(bet>S.coins)return toast('Не хватает ⭐');
+ const c=CWD[CW.d];CW.bet=bet;S.cwb=bet;
+ CW.die=Math.floor(Math.log(1-rnd())/Math.log(c.p))+1;/* номер шага, на котором провал; P(пройти n шагов) = p^n */
+ CW.n=0;CW.run=1;CW.lock=0;CW.ended=0;busy=true;add(-bet);save();
+ $('#cwo').innerHTML='';cwBuild();cwLock(1);cwBtn()}
+function cwGo(){if(!CW.run||CW.lock)return;const n=CW.n+1,c=CWD[CW.d],cow=$('#cwc');CW.lock=1;CW.n=n;
+ cow.classList.remove('jump');void cow.offsetWidth;cow.classList.add('jump');cwMove();cwBtn();vib();
+ if(n>=CW.die){setTimeout(()=>{const m=$('#cwm'+n);if(m)m.classList.add('boom');cow.classList.add('dead');cwEnd(false)},380)}
+ else setTimeout(()=>{const m=$('#cwm'+n);if(m)m.classList.add('ok');CW.lock=0;if(n>=c.max)cwCash(1);else cwBtn()},380)}
+function cwCash(auto){if(!CW.run||CW.n<1||(CW.lock&&!auto))return;cwEnd(true,cwM(CW.n))}
+function cwEnd(win,m){const bet=CW.bet,n=CW.n,pay=win?Math.floor(bet*m):0;
+ CW.run=0;CW.lock=0;CW.ended=1;busy=false;
+ S.st.cow=(S.st.cow||0)+1;if(win){S.st.cww=(S.st.cww||0)+1;add(pay,3)}else add(0,1);
+ S.cwh=[win?m:0].concat(S.cwh||[]).slice(0,14);
+ logE('Коровка '+CWD[CW.d].n+' '+(win?'✅ ×'+m.toFixed(2)+' (+'+fmtC(pay-bet)+')':'❌ шаг '+n+' (−'+fmtC(bet)+')'));
+ save();vib();cwLock(0);
+ const o=$('#cwo');if(o)o.innerHTML=win?`<div class="cwr w">✅ ×${m.toFixed(2)}<small>+⭐${fmtC(pay-bet)}</small></div>`:`<div class="cwr l">💥 Бум!<small>−⭐${fmtC(bet)}</small></div>`;
+ if(win)confetti(pay>=bet*5?140:60,.5,.4);
+ cwHist();cwBtn()}
 
 nav();
 </script>
