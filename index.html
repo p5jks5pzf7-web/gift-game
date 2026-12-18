@@ -134,9 +134,13 @@ nav button svg{width:21px;height:21px}
 .bkf{display:flex;justify-content:space-between;font-size:12px;opacity:.9;text-transform:uppercase;gap:8px}.bkf span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ===== Тишка: заставка, меню, чат, шортс ===== */
-#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(90% 60% at 50% 40%,#2a0509 0%,#0d0204 60%,#000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .7s,transform .7s,filter .7s}
-#splash.out{opacity:0;transform:scale(1.12);filter:blur(5px);pointer-events:none}
+#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(90% 60% at 50% 40%,#2a0509 0%,#0d0204 60%,#000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity 1.1s ease,transform 1.1s ease,filter 1.1s ease;animation:sin 1.4s ease both}
+@keyframes sin{from{opacity:0}}
+#splash.out{opacity:0;transform:scale(1.07);filter:blur(7px) brightness(.35);pointer-events:none}
 #eyes,#sfl{position:absolute;inset:0;pointer-events:none;z-index:1}
+#eyes{animation:ezoom 8s ease-out forwards}@keyframes ezoom{from{transform:scale(1)}to{transform:scale(1.14)}}
+.beye{position:absolute;left:50%;top:36%;width:min(82vw,340px);aspect-ratio:2.3;z-index:1;pointer-events:none;border-radius:50%;opacity:0;transform:translate(-50%,-50%) scaleY(.04);background:radial-gradient(ellipse 7% 46% at 50% 50%,#000 0 97%,transparent 100%),radial-gradient(ellipse at center,#ff2a2a 0,#a00014 38%,#3a0008 60%,transparent 71%);filter:blur(1.5px) drop-shadow(0 0 28px #ff1030);animation:beopen 3.4s cubic-bezier(.4,0,.2,1) 2s forwards}
+@keyframes beopen{0%{opacity:0;transform:translate(-50%,-50%) scaleY(.04)}30%{opacity:.18}100%{opacity:.42;transform:translate(-50%,-50%) scaleY(1)}}
 .fog{position:absolute;inset:-20%;z-index:0;background:radial-gradient(40% 30% at 20% 70%,rgba(180,20,40,.2),transparent 70%),radial-gradient(45% 35% at 80% 55%,rgba(120,10,30,.24),transparent 70%);filter:blur(14px);animation:fogm 9s ease-in-out infinite alternate}
 @keyframes fogm{to{transform:translate(6%,-4%) scale(1.15)}}
 /* мёртвая гирлянда */
@@ -152,10 +156,10 @@ nav button svg{width:21px;height:21px}
 .eye i{width:38%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff 0 10%,#ff2a2a 22%,#a00000 62%,transparent 72%);box-shadow:0 0 12px 3px #ff1a1a88}
 @keyframes eyeb{0%,100%{opacity:0;transform:scaleY(.1)}8%{opacity:0}12%,40%{opacity:.95;transform:scaleY(1)}43%{transform:scaleY(.08)}47%,60%{opacity:.95;transform:scaleY(1)}66%{opacity:0}}
 /* слово */
-.sw2{display:flex;gap:.02em;position:relative;z-index:3;margin-top:-6vh;animation:beat 1.3s ease-in-out 2.7s infinite}
-.sl{position:relative;display:block;font-family:Georgia,"Times New Roman",serif;font-size:min(20vw,88px);line-height:1;opacity:0;animation:lapp .9s steps(1,end) var(--dl) forwards}
+.sw2{display:flex;gap:.02em;position:relative;z-index:3;margin-top:-6vh;animation:beat 1.7s ease-in-out 3.2s infinite}
+.sl{position:relative;display:block;font-family:Georgia,"Times New Roman",serif;font-size:min(20vw,88px);line-height:1;opacity:0;animation:lapp 1.6s cubic-bezier(.2,.6,.2,1) var(--dl) forwards}
 .sl b{display:block;font-weight:900;background:linear-gradient(180deg,#ff3a4a 0%,#c1001a 45%,#5a0009 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #e0102099) drop-shadow(0 3px 0 #2a0005);animation:lgl 4.3s steps(1) var(--gd) infinite}
-@keyframes lapp{0%{opacity:0}10%{opacity:1;transform:translateX(-4px) skewX(-6deg)}18%{opacity:0}28%{opacity:1;transform:translateX(5px)}36%{opacity:.25}46%{opacity:1;transform:none}100%{opacity:1;transform:none}}
+@keyframes lapp{0%{opacity:0;transform:translateY(16px) scale(1.18);filter:blur(12px)}55%{opacity:.8;filter:blur(3px)}100%{opacity:1;transform:none;filter:blur(0)}}
 @keyframes lgl{0%,91%,100%{transform:none}92%{transform:translate(-3px,1px) skewX(8deg)}94%{transform:translate(4px,-1px) skewX(-6deg)}96%{transform:none}}
 @keyframes beat{0%,100%{transform:scale(1)}8%{transform:scale(1.035)}16%{transform:scale(1)}24%{transform:scale(1.025)}32%{transform:scale(1)}}
 /* кровь стекает с букв */
@@ -168,22 +172,23 @@ nav button svg{width:21px;height:21px}
 .scr path:nth-child(1){animation-delay:3.1s}.scr path:nth-child(2){animation-delay:3.22s}.scr path:nth-child(3){animation-delay:3.34s}
 @keyframes scr{0%{stroke-dashoffset:1;opacity:1}100%{stroke-dashoffset:0;opacity:.9}}
 /* лужа крови = прогресс загрузки */
-.pool{position:absolute;left:0;right:0;bottom:0;height:0;z-index:2;background:linear-gradient(#9a0014,#3a0008 70%,#1a0004);animation:prise 4.2s cubic-bezier(.4,0,.3,1) .8s forwards}
+.pool{position:absolute;left:0;right:0;bottom:0;height:0;z-index:2;background:linear-gradient(#9a0014,#3a0008 70%,#1a0004);animation:prise 5s cubic-bezier(.35,.1,.25,1) .8s forwards}
 .pool:before{content:"";position:absolute;left:0;right:0;top:-11px;height:12px;background:radial-gradient(circle at 12px 12px,#9a0014 11.5px,transparent 12.5px) 0 0/24px 12px repeat-x;animation:pw 2.2s linear infinite}
 @keyframes prise{to{height:16vh}}@keyframes pw{to{background-position:24px 0}}
 .sld{position:absolute;z-index:3;left:50%;bottom:calc(16vh + 28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(64vw,260px);text-align:center;color:#d59aa2;font-size:13px;letter-spacing:.5px;opacity:0;animation:sfi .6s ease 1s forwards}
 @keyframes sfi{to{opacity:1}}
-.sld span{display:inline-block;text-shadow:0 0 8px #ff1030aa}.sld span.gl{animation:tgl .25s steps(2)}
+.sld span{display:inline-block;text-shadow:0 0 8px #ff1030aa;transition:opacity .5s ease,filter .5s ease}.sld span.fo{opacity:0;filter:blur(3px)}.sld span.gl{animation:tgl .25s steps(2)}
 @keyframes tgl{0%{transform:translateX(-3px);color:#ff1030}50%{transform:translateX(3px)}100%{transform:none}}
 .sld div{height:7px;border-radius:4px;background:#1a0408;border:1px solid #4a0a14;margin-top:9px;overflow:hidden}
-.sld i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6b0010,#e0102a);box-shadow:0 0 10px #ff1030;animation:ldb 4s linear .8s forwards}
-@keyframes ldb{0%{width:0}20%{width:18%}28%{width:18%}50%{width:52%}58%{width:52%}80%{width:86%}88%{width:86%}100%{width:100%}}
+.sld i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6b0010,#e0102a);box-shadow:0 0 10px #ff1030;animation:ldb 4.8s cubic-bezier(.35,.1,.25,1) .8s forwards}
+@keyframes ldb{0%{width:0}100%{width:100%}}
 /* мерцание света и виньетка с пульсом */
 .flk{position:absolute;inset:0;z-index:5;background:#000;opacity:0;pointer-events:none;animation:flk 4.7s steps(1) infinite}
 @keyframes flk{0%{opacity:0}9%{opacity:.5}9.8%{opacity:0}10.6%{opacity:.35}11.2%{opacity:0}43%{opacity:.6}44%{opacity:0}71%{opacity:.4}71.6%{opacity:0}72.4%{opacity:.55}73.2%{opacity:0}}
-.vig{position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(0,0,0,.85) 100%);animation:vp 1.3s ease-in-out 2.7s infinite}
+.vig:before{content:"";position:absolute;inset:0;background:radial-gradient(85% 65% at 50% 45%,transparent 28%,#000 100%);opacity:0;animation:vin 5.2s ease-in .4s forwards}@keyframes vin{to{opacity:.85}}
+.vig{position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(0,0,0,.85) 100%);animation:vp 1.7s ease-in-out 3.2s infinite}
 @keyframes vp{0%,100%{box-shadow:inset 0 0 80px rgba(160,0,20,0)}10%{box-shadow:inset 0 0 120px rgba(200,0,25,.45)}}
-@media (prefers-reduced-motion:reduce){#splash .flk,#splash .eye{display:none}.sl b{animation:none}.sw2,.vig{animation:none}}
+@media (prefers-reduced-motion:reduce){#splash .flk,#splash .eye,.beye{display:none}#eyes{animation:none}.sl b{animation:none}.sw2,.vig{animation:none}}
 #mbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx);font-size:19px;padding:0}
 #mbk{position:fixed;inset:0;z-index:58;display:none}#mp{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:10px;z-index:59;width:210px;display:none;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border-radius:18px;background:rgba(23,18,51,.97);border:1px solid var(--ln);box-shadow:0 12px 30px #000a;animation:popin .25s ease}
 #mp button{background:var(--card);border:1px solid var(--ln);border-radius:12px;color:var(--tx);padding:9px 2px;font-size:12px}#mp button b{display:block;font-size:20px}
@@ -270,13 +275,14 @@ body:before{content:"";position:fixed;left:0;right:0;top:0;height:72px;backgroun
 #nav{background:rgba(16,2,6,.96)!important;border-top:1px solid rgba(255,40,60,.45)!important}#nav button.on{background:rgba(170,0,25,.5)!important}
 .btn:not(.s):not(.g){background:linear-gradient(135deg,#8f0016,#ff2e4d)!important;box-shadow:0 0 16px rgba(255,30,50,.5)!important}
 h1,h2{text-shadow:0 0 12px rgba(255,30,50,.7)}
+.gvr.on{background:rgba(255,40,60,.2);border-radius:10px}
 </style>
 </head>
 <body>
 <div id="splash" onclick="endSplash()"><div class="fog"></div><div id="eyes"></div><div id="sfl"></div><div class="gar" id="sg"></div><svg class="scr" viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M62 -4 C70 28 76 58 84 104"/><path pathLength="1" d="M72 -4 C80 28 86 58 94 104"/><path pathLength="1" d="M82 -4 C90 28 96 58 104 104"/></svg><div class="sw2" id="sw2"></div><div class="sld"><span id="sldt">Загрузка…</span><div><i></i></div></div><div class="pool"></div><div class="flk"></div><div class="vig"></div></div>
 <canvas id="snow"></canvas>
 <div class="gar" id="gar"></div>
-<header><div><h1 id="ttl">Gift Game</h1><div class="onl"><i></i><span id="onl">34</span> онлайн</div></div><div class="hr"><div class="coin" id="co">0</div><div class="hav" id="hav" onclick="go('prof')"></div></div></header>
+<header><div><h1 id="ttl">Gift Game</h1><div class="onl"><i></i><span id="onl">34</span> онлайн</div></div><div class="hr"><div class="coin" id="co" onclick="balInfo()" style="cursor:pointer">0</div><div class="hav" id="hav" onclick="go('prof')"></div></div></header>
 <div id="bn"></div>
 <main id="v"></main>
 <nav id="nav"></nav>
@@ -398,7 +404,7 @@ function upResolve(ch){const roll=Math.floor(rnd()*10000)/100;return{roll,win:ro
 const C_ARC=2*Math.PI*80;
 const upMaxBal=()=>Math.floor(Math.min(S.coins,5000)/10)*10;
 function dialH(){let tk='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?92:89;tk+=`<line x1="${(100+r1*Math.sin(a)).toFixed(1)}" y1="${(100-r1*Math.cos(a)).toFixed(1)}" x2="${(100+97*Math.sin(a)).toFixed(1)}" y2="${(100-97*Math.cos(a)).toFixed(1)}" stroke="var(--mut)" stroke-opacity=".4" stroke-width="${i%5?1:1.8}"/>`}
-return `<svg viewBox="0 0 200 200"><defs><linearGradient id="ug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd24a"/><stop offset="1" stop-color="#2ecc71"/></linearGradient></defs>${tk}<circle cx="100" cy="100" r="80" fill="none" stroke="var(--ln)" stroke-width="14"/><circle id="uarc" cx="100" cy="100" r="80" fill="none" stroke="url(#ug)" stroke-width="14" stroke-dasharray="0 ${C_ARC}" transform="rotate(-90 100 100)"/><g id="nd" style="transform-origin:100px 100px;transform:rotate(180deg);transition:transform 4.4s cubic-bezier(.12,.72,.1,1)"><polygon points="100,21 90,3 110,3" fill="#ffc83d" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g></svg>`}
+return `<svg viewBox="0 0 200 200"><defs><linearGradient id="ug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd24a"/><stop offset="1" stop-color="#2ecc71"/></linearGradient></defs>${tk}<circle cx="100" cy="100" r="80" fill="none" stroke="var(--ln)" stroke-width="14"/><circle id="uarc" cx="100" cy="100" r="80" fill="none" stroke="url(#ug)" stroke-width="14" stroke-dasharray="0 ${C_ARC}" transform="rotate(-90 100 100)"/><g id="nd" style="transform-origin:100px 100px;transform:rotate(180deg)"><polygon points="100,21 90,3 110,3" fill="#ffc83d" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g></svg>`}
 function upHist(){const h=S.uph||[],n=S.st.upn||0,w=S.st.upw||0,e=S.st.upe||0;
 return `<div class="card full"><b>📊 Честная статистика</b><div class="mut" style="margin:4px 0 8px;font-size:13px">${n?`Побед: ${w} из ${n} (${Math.round(w/n*1000)/10}%) · по шансам ожидалось ≈ ${Math.round(e/n*10)/10}%. `:''}Бросок — случайное число от 0 до 100: меньше шанса — победа, больше — проигрыш. Стрелка встаёт ровно на выпавшее число.</div>${h.slice(0,8).map(x=>`<div class="row" style="font-size:13px;padding:3px 0"><span>${x.w?'✅':'❌'} ${esc(x.to)}</span><span class="mut">шанс ${x.ch}% · выпало ${x.roll.toFixed(2)}</span></div>`).join('')||'<div class="mut">Пока нет попыток</div>'}</div>`}
 function upgr(){UP.sel=UP.sel.filter(k=>S.inv[k]!=null);UP.bal=Math.min(UP.bal,upMaxBal());UP.shT=null;UP.shC=0;const mb=upMaxBal();
@@ -424,6 +430,11 @@ $('#usl').innerHTML=`<small>Ваш подарок</small>`+(UP.sel.length||UP.ba
 $('#usr').innerHTML=`<small>Хочу получить${UP.mode&&t!=null?' · 🎯 авто':''}</small>`+(t!=null?`<div class="sv"><b>${IT[t][0]}</b><span>${IT[t][1]}<br><span class="mut">⭐${IT[t][3]}</span></span></div>`:`<div class="sv">${plus}<span class="mut">${UP.mode?'Выберите подарок':'Выбрать из всех'}</span></div>`);
 const b=$('#ubtn'),ok=t!=null&&q>0;b.disabled=!ok;b.className='btn'+(ok?' g':' s');b.onclick=upGo;
 b.innerHTML=ok?`Улучшить<br><small style="font-weight:500">⭐${q} → ${IT[t][1]} · шанс ${ch}%</small>`:`Улучшить<br><small style="font-weight:500">выберите подарок или ⭐</small>`}
+
+/* Стрелка: постоянное вращение без остановок (rAF), короткое торможение строго в конце и точная остановка на выпавшем числе */
+function upSpin(nd,target){const V=1000,T1=3.2,T2=1.2,A0=180,a1=A0+V*T1;let F0=a1+V*T2/2,d=(((target-F0)%360)+540)%360-180;const F=F0+d,ex=F-a1,t0=performance.now();
+function fr(now){if(!nd.isConnected)return;const t=(now-t0)/1000;let a;if(t<T1)a=A0+V*t;else if(t<T1+T2){const u=(t-T1)/T2;a=a1+ex*(1-(1-u)*(1-u))}else{nd.style.transform=`rotate(${F}deg)`;return}nd.style.transform=`rotate(${a}deg)`;requestAnimationFrame(fr)}
+requestAnimationFrame(fr)}
 function upSheet(kind){if(UP.run||$('#sh'))return;const sh=document.createElement('div');sh.className='sheet';sh.id='sh';sh.onclick=upClose;let h;
 if(kind=='inv'){h=`<div class="row"><b>Ваши подарки</b><span class="mut" id="shc"></span></div><div class="grid" style="margin:10px 0">${S.inv.length?S.inv.map((v,k)=>`<div class="pk ${UP.sel.includes(k)?'on':''}" onclick="upPick(${k},this)">${itHtml(v)}</div>`).join(''):'<div class="mut" style="grid-column:1/-1">Пока пусто — откройте кейс или покрутите колесо. Можно добавить ⭐ с баланса ползунком.</div>'}</div><button class="btn" onclick="upClose()">Готово</button>`}
 else{const q=upSum();h=`<div class="row"><b>Что получить</b><span class="mut">${q?'ваша ставка ⭐'+q:''}</span></div>${q?'':'<div class="mut" style="margin-top:6px">Сначала выберите подарок или добавьте ⭐ с баланса</div>'}<div class="grid" style="margin:10px 0">${IT.map((x,t)=>t).sort((a,b)=>IT[a][3]-IT[b][3]).map(t=>{const ok=upOk(t);return `<div class="pk ${UP.tg===t?'on':''}" style="${ok?'':'opacity:.35'}" onclick="upTg(${t})">${itHtml(t,`<br><span class="ugp">${ok?upCh(t)+'%':'—'}</span>`)}</div>`}).join('')}</div>`}
@@ -440,11 +451,56 @@ const q=upSum(),ch=upCh(t),r=upResolve(ch),win=r.win;UP.run=1;busy=true;
 UP.sel.slice().sort((a,b)=>b-a).forEach(k=>S.inv.splice(k,1));if(UP.bal)add(-UP.bal);if(win)S.inv.push(t);
 S.st.upn=(S.st.upn||0)+1;S.st.upe=(S.st.upe||0)+ch;if(win)S.st.upw=(S.st.upw||0)+1;S.st.up=(S.st.up||0)+1;
 S.uph=[{w:win?1:0,ch,roll:r.roll,to:IT[t][1],q}].concat(S.uph||[]).slice(0,20);save();logE('Апгрейд '+(win?'✅ ':'❌ ')+IT[t][1]+' ('+ch+'%, выпало '+r.roll.toFixed(2)+')');
-const nd=$('#nd'),dl=$('#udial');dl.classList.add('go');void nd.getBoundingClientRect();nd.style.transform=`rotate(${1440+(r.roll+.005)*3.6}deg)`;
+const nd=$('#nd'),dl=$('#udial');dl.classList.add('go');upSpin(nd,(r.roll+.005)*3.6);
 [180,420,700,1020,1400,1850,2400,3050,3800].forEach(ms=>setTimeout(vib,ms));
 setTimeout(()=>{busy=false;UP.run=0;UP.sel=[];UP.tg=null;UP.bal=0;add(0,win?20:5);dl.classList.remove('go');dl.classList.add(win?'win':'lose');vib();if(win)confetti(130,.5,.35);
 const c=$('#uctr');if(c)c.innerHTML=win?`<b class="popin" style="font-size:56px;line-height:1.1">${IT[t][0]}</b><b style="color:#2ecc71">Успех!</b><span class="mut" style="font-size:12px">выпало ${r.roll.toFixed(2)} < ${ch}</span>`:`<b class="popin" style="font-size:56px;line-height:1.1">💨</b><b style="color:var(--ac)">Не повезло</b><span class="mut" style="font-size:12px">выпало ${r.roll.toFixed(2)} ≥ ${ch}</span>`;
 const b=$('#ubtn');if(b){b.disabled=false;b.className='btn';b.textContent='Продолжить';b.onclick=upgr}},4700)}
+
+
+/* ===== Баланс: клик по монетам — курсы и пересчёт =====
+   Курсы приблизительные, поменяйте числа в BAL_R при необходимости. */
+const BAL_R={starUsd:0.013,usdRub:80,goldUsdG:117.6};
+function balNum(n){if(!isFinite(n)||n===0)return '0';const a=Math.abs(n);return n.toLocaleString('ru-RU',a>=1000?{maximumFractionDigits:0}:a>=1?{maximumFractionDigits:2}:{maximumSignificantDigits:4})}
+function balInfo(){if($('#sh'))return;const c=Math.floor(S.coins),st=c/WD_K,usd=st*BAL_R.starUsd,rub=usd*BAL_R.usdRub,g=usd/BAL_R.goldUsdG;
+const row=(i,l,v)=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--ln)"><span>${i} ${l}</span><b style="text-align:right;word-break:break-all">${v}</b></div>`;
+const sh=document.createElement('div');sh.className='sheet';sh.id='sh';sh.onclick=()=>sh.remove();
+sh.innerHTML=`<div class="sp" onclick="event.stopPropagation()"><div class="row"><b>💰 Ваш баланс</b><span class="mut">${c.toLocaleString('ru-RU')} монет</span></div>
+<div style="margin:6px 0 4px">${row('⭐','Telegram Stars',balNum(st))}${row('💵','Доллары',' $'+balNum(usd))}${row('₽','Рубли',balNum(rub)+' ₽')}${row('🥇','Золото',balNum(g)+' г')}</div>
+<div class="mut" style="font-size:13px;margin:10px 0 4px"><b>Курсы</b></div>
+<div class="mut" style="font-size:13px;line-height:1.6">1 ⭐ = ${WD_K.toLocaleString('ru-RU')} монет<br>1 ⭐ ≈ $${BAL_R.starUsd}<br>1 $ ≈ ${BAL_R.usdRub} ₽<br>1 г золота ≈ $${BAL_R.goldUsdG}</div>
+<button class="btn" onclick="$('#sh').remove()">Закрыть</button></div>`;document.body.appendChild(sh)}
+
+
+/* ===== Игра «Мины» ===== */
+/* Поле 5×5, мины скрыты. Открывай клетки: каждая безопасная растёт множитель, можно забрать выигрыш в любой момент. Возврат 95%. */
+const MN={run:0,bet:100,mines:3,open:[],bomb:[],n:0,end:0};
+const mnComb=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+const mnMul=(k,m)=>k<1?1:Math.floor(.95*mnComb(25,k)/mnComb(25-m,k)*100)/100;
+function mnPg(){const mx=Math.max(0,Math.floor(S.coins));if(!MN.run&&MN.bet>mx)MN.bet=Math.max(1,mx);
+$('#v').innerHTML=`<div class="card full"><div class="row"><b>💣 Мины</b><span class="mut" id="mnin"></span></div>
+<div id="mng" style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:340px;margin:12px auto"></div></div>
+<div class="card full"><div class="row"><span class="mut">Ставка ⭐</span><span class="mut" id="mnbf"></span></div>
+<input id="mnb" type="number" inputmode="numeric" min="1" value="${MN.bet}" oninput="mnBet(this.value)">
+<div class="mrow" style="margin:8px 0"><button onclick="mnB(.5)">½</button><button onclick="mnB(2)">×2</button><button onclick="mnB('max')">Макс</button></div>
+<div class="row"><span class="mut">Мин на поле</span><b id="mnmc">${MN.mines}</b></div>
+<input type="range" id="mnm" min="1" max="24" value="${MN.mines}" oninput="mnMines(this.value)" style="padding:0;border:0;background:none;margin:8px 0 0">
+<button class="btn g" id="mnbtn" onclick="mnGo()"></button></div>`;mnDraw()}
+function mnBet(v){if(MN.run)return;MN.bet=Math.max(0,Math.floor(+v||0));mnDraw()}
+function mnB(m){if(MN.run)return;MN.bet=m=='max'?Math.floor(S.coins):Math.max(1,Math.floor(MN.bet*m));const i=$('#mnb');if(i)i.value=MN.bet;mnDraw()}
+function mnMines(v){if(MN.run)return;MN.mines=+v;$('#mnmc').textContent=v;mnDraw()}
+function mnDraw(){const g=$('#mng');if(!g)return;let h='';for(let i=0;i<25;i++){const o=MN.open.includes(i),b=MN.bomb.includes(i),show=o||(MN.end&&b);
+const bg=show?(b?'linear-gradient(180deg,#ff4a5c,#a3121f)':'linear-gradient(180deg,#34c76a,#1f9a4c)'):'var(--card)';
+h+=`<button onclick="mnTap(${i})" style="aspect-ratio:1;border-radius:12px;border:1px solid var(--ln);background:${bg};font-size:26px;color:#fff;padding:0;opacity:${MN.end&&!show?.45:1};${o?'animation:popin .4s both':''}">${show?(b?'💣':'💎'):''}</button>`}
+g.innerHTML=h;const k=MN.open.length,m=MN.run?mnMul(k,MN.mines):0,nx=mnMul(k+1,MN.mines);
+$('#mnin').textContent=MN.run?`×${m.toFixed(2)} · след. ×${nx.toFixed(2)}`:`первая ×${mnMul(1,MN.mines).toFixed(2)}`;
+const f=$('#mnbf');if(f)f.textContent=MN.bet>=1e6?'= '+fmtC(MN.bet):'';
+const b=$('#mnbtn');if(b){const ok=MN.run?k>0:(MN.bet>=1&&MN.bet<=S.coins);b.disabled=!ok;b.className='btn '+(MN.run?'':'g');b.innerHTML=MN.run?(k?`Забрать ⭐${fmtC(Math.floor(MN.bet*m))}<br><small style="font-weight:500">×${m.toFixed(2)}</small>`:'Откройте клетку'):(MN.bet>S.coins?'Не хватает ⭐':'Играть')}}
+function mnGo(){if(MN.run){if(MN.open.length)mnEnd(true);return}if(MN.bet<1||MN.bet>S.coins)return toast('Не хватает ⭐');
+add(-MN.bet);const a=[...Array(25).keys()];for(let i=24;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+MN.bomb=a.slice(0,MN.mines);MN.open=[];MN.run=1;MN.end=0;vib();mnDraw()}
+function mnTap(i){if(!MN.run||MN.open.includes(i))return;vib();if(MN.bomb.includes(i)){MN.open.push(i);return mnEnd(false)}MN.open.push(i);if(MN.open.length>=25-MN.mines)return mnEnd(true);mnDraw()}
+function mnEnd(win){const k=MN.open.length,pay=win?Math.floor(MN.bet*mnMul(k,MN.mines)):0;MN.run=0;MN.end=1;S.st.mn=(S.st.mn||0)+1;if(pay){add(pay,15);confetti(90,.5,.4);toast('✅ +⭐'+fmtC(pay))}else{add(0,3);toast('💥 Мина!')}save();mnDraw();setTimeout(()=>{MN.end=0;MN.open=[];MN.bomb=[];if(tab=='mn')mnDraw()},2200)}
 
 /* ===== Самолётик ===== */
 /* Раунд: множитель растёт, пока самолёт не улетит. Точка вылета выбирается случайно до взлёта: шанс дойти до ×M = 95% / M. */
@@ -671,11 +727,12 @@ async function loadAdm(){APL='load';const r=await api('/admin/list',{});APL=r&&r
 async function banP(id,v){const r=await api('/admin/ban',{id,ban:v});if(!r||!r.ok)return toast('Не удалось');toast(v?'🚫 Забанен':'Разбанен');loadAdm()}
 function admin(){
  if(!isAdmin()){tab='cases';return cases()}
- const T=[['ov','📊 Обзор'],['pl','👥 Игроки'],['ec','💰 Экономика'],['pr','🎟 Промо'],['wd','💸 Выводы']],bs='width:auto;margin:0;padding:6px 10px';
+ const T=[['ov','📊 Обзор'],['pl','👥 Игроки'],['ec','💰 Экономика'],['gv','⭐ Выдать ⭐'],['cp','✨ Префикс'],['pr','🎟 Промо'],['wd','💸 Выводы']],bs='width:auto;margin:0;padding:6px 10px';
  let b='';
  if(AT=='ov'){const st=[[LB.total||CFG.total||'—','👥 Игроков'],[Math.floor(S.coins),'⭐ Монет'],[S.st.open,'🎁 Кейсов'],[S.st.kills,'💥 Убийств'],[S.accs.length,'📱 Акков'],[AV().o.length,'🎄 Дверц']];
   b=`<div class="grid full">${st.map(x=>`<div class="card stat"><b>${x[0]}</b>${x[1]}</div>`).join('')}</div><div class="card"><b>🕒 Журнал событий</b>${LG().slice(0,8).map(l=>`<div class="rk"><span class="mut">${new Date(l.t).toTimeString().slice(0,5)}</span><span>${l.m}</span></div>`).join('')||'<div class="mut">Пока пусто</div>'}</div>`}
  else if(AT=='pl'){if(APL===null)loadAdm();b=`<div class="card full"><b>👥 Игроки</b>${APL===null||APL==='load'?'<div class="mut">Загрузка…</div>':APL===false?'<div class="mut">Нет доступа: добавьте ваш Telegram ID в ADMIN_IDS на сервере</div>':APL.map(x=>`<div class="rk"><span style="flex:1">${esc(x.n)}${x.b?' 🚫':''}</span><b>${+x.s}</b><button class="btn s" style="${bs}" onclick="banP(${+x.id},${x.b?0:1})">${x.b?'Разбан':'Бан'}</button></div>`).join('')||'<div class="mut">Пока никого</div>'}</div>`}
+ else if(AT=='gv'){if(APL===null)loadAdm();b=adminGive()}else if(AT=='cp')b=adminPre();
  else if(AT=='wd'){if(AW===null)loadWdAdm();b=adminWd()}else if(AT=='ec')b=adminEco();
  else b=`<div class="card"><b>Создать промокод</b><input id="nc" placeholder="КОД"><input id="na" type="number" placeholder="Сколько ⭐"><button class="btn g" onclick="const c=$('#nc').value.trim().toUpperCase().replace(/[^A-Z0-9_А-ЯЁ-]/g,'');if(c){P()[c]=+$('#na').value||100;save();admin()}">Создать</button></div><div class="card"><b>Активные коды</b>${Object.keys(P()).map(c=>`<div class="rk"><span style="flex:1">${c}</span><b>⭐${P()[c]}</b><button class="btn s" style="${bs}" onclick="delete S.promo['${c}'];save();admin()"></button></div>`).join('')}</div><div class="card"><b>Объявление</b><input id="bt" value="${esc(S.adm.banner)}" placeholder="Текст для всех"><button class="btn" onclick="S.adm.banner=$('#bt').value;save();top_();toast('Опубликовано')">Опубликовать</button></div>`;
  $('#v').innerHTML=`<div class="card full"><div class="row"><b>🛡️ Админ-панель</b><button class="btn s" style="width:auto;margin:0;padding:6px 10px" onclick="alogout()">Выйти</button></div><div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">${T.map(t=>`<button class="btn ${AT==t[0]?'':'s'}" style="width:auto;margin:0;padding:8px 12px" onclick="AT='${t[0]}';APL=null;admin()">${t[1]}</button>`).join('')}</div></div>`+b}
@@ -782,22 +839,23 @@ const _DR=[[[47,7,95,3.2,.2]],[[20,5,60,2.4,.5],[76,6,120,3.4,.1]],[[17,5,80,2.8
 $('#sw2').innerHTML='Тишка'.split('').map((c,i)=>`<span class="sl" style="--dl:${(.5+i*.45).toFixed(2)}s;--gd:${(Math.random()*3).toFixed(1)}s"><b>${c}</b>${_DR[i].map(d=>`<i class="sdr" style="--x:${d[0]}%;--w:${d[1]}px;--h:${d[2]}px;--t:${d[3]}s;--o:${d[4]}s"></i>`).join('')}</span>`).join('');
 $('#sfl').innerHTML=Array.from({length:34},()=>`<span class="sf" style="left:${Math.random()*100}%;--s:${2+Math.random()*3}px;--d:${3.5+Math.random()*4}s;--l:-${Math.random()*6}s;--x:${(Math.random()*20-10)|0}px"></span>`).join('');
 $('#eyes').innerHTML=Array.from({length:6},()=>`<span class="eye" style="left:${6+Math.random()*80}%;top:${Math.random()<.5?8+Math.random()*20:64+Math.random()*14}%;--w:${34+Math.random()*34|0}px;--t:${3.5+Math.random()*3}s;--dl:${(.6+Math.random()*3).toFixed(1)}s"><i></i><i></i></span>`).join('');
-[[0,'Загрузка…'],[1500,'Что-то просыпается…'],[2600,'Не оглядывайся…'],[3600,'Оно уже рядом…'],[4400,'Добро пожаловать…']].forEach(([t,s])=>setTimeout(()=>{const e=$('#sldt');if(!e)return;e.textContent=s;e.classList.remove('gl');void e.offsetWidth;e.classList.add('gl')},t));
-[0,1,2,3,4].forEach(i=>setTimeout(()=>{try{vib()}catch(e){}},600+i*450));
-window.endSplash=()=>{const e=$('#splash');if(!e||e.dataset.x)return;e.dataset.x=1;e.classList.add('out');setTimeout(()=>e.remove(),750)};
-setTimeout(endSplash,5000);
+$('#splash').insertAdjacentHTML('afterbegin','<div class="beye"></div>');
+[[0,'Загрузка…'],[1100,'Ты здесь не один…'],[2100,'Что-то просыпается…'],[3100,'Не оглядывайся…'],[4000,'Оно видит тебя…'],[4900,'Добро пожаловать…']].forEach(([t,x])=>setTimeout(()=>{const e=$('#sldt');if(!e)return;e.classList.add('fo');setTimeout(()=>{e.textContent=x;e.classList.remove('fo')},450)},t));
+[0,1,2,3,4].forEach(i=>setTimeout(()=>{try{vib()}catch(e){}},700+i*520));
+window.endSplash=()=>{const e=$('#splash');if(!e||e.dataset.x)return;e.dataset.x=1;e.classList.add('out');setTimeout(()=>e.remove(),1150)};
+setTimeout(endSplash,5800);
 $('#ttl').textContent='Тишка';document.title='Тишка';
 })();
 
 /* ===== меню и нижняя панель ===== */
-const MORE=()=>[['cow','🐮','Коровка'],['accs','📱','Акки'],['cal','🎄','Календарь'],['mem','🃏','Мемори'],['top','🏆','Рейтинг'],['soc','👤','Профиль'],['shop','🛍','Магазин'],['ai','✨','ИИ'],['hdz','📚','ГДЗ'],['set','⚙️','Настройки']].concat(isAdmin()?[['adm','🛡️','Админ']]:[]);
+const MORE=()=>[['mn','💣','Мины'],['cow','🐮','Коровка'],['accs','📱','Акки'],['cal','🎄','Календарь'],['mem','🃏','Мемори'],['top','🏆','Рейтинг'],['soc','👤','Профиль'],['shop','🛍','Магазин'],['ai','✨','ИИ'],['hdz','📚','ГДЗ'],['set','⚙️','Настройки']].concat(isAdmin()?[['adm','🛡️','Админ']]:[]);
 function nav(){const t=[['cases',ico('cases'),'Кейсы'],['up',ico('up'),'Апгрейд'],['plane','✈️','Самолёт'],['shoot','🔫','Бой'],['chat','💬','Чат']],n=$('#nav');n.style.gridTemplateColumns='repeat(5,1fr)';n.innerHTML=t.map(x=>`<button class="${tab==x[0]?'on':''}" onclick="go('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join('');
  const m=$('#mbtn');if(m)m.style.color=MORE().some(x=>x[0]==tab)?'var(--ac)':''}
 (function(){const b=document.createElement('button');b.id='mbtn';b.textContent='☰';b.onclick=menu;$('.hr').insertBefore(b,$('.hr').firstChild);
  const k=document.createElement('div');k.id='mbk';k.onclick=closeMenu;const p=document.createElement('div');p.id='mp';document.body.append(k,p)})();
 function menu(){const p=$('#mp');if(p.style.display=='grid')return closeMenu();p.innerHTML=MORE().map(x=>`<button onclick="go('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join('');p.style.display='grid';$('#mbk').style.display='block'}
 function closeMenu(){$('#mp').style.display='none';$('#mbk').style.display='none'}
-const _go=go;go=function(t){if(busy)return;closeMenu();if(t=='pre'){SHT.t='pre';t='shop'}if(t=='soc'||t=='shop'||t=='chat'||t=='cow'){G&&(G.run=false);tab=t;nav();({soc:socPg,shop:shopPg,chat:chatPg,cow:cwPg})[t]();pgFade();return}_go(t)};
+const _go=go;go=function(t){if(busy)return;closeMenu();if(t=='pre'){SHT.t='pre';t='shop'}if(t=='soc'||t=='shop'||t=='chat'||t=='cow'||t=='mn'){G&&(G.run=false);tab=t;nav();({soc:socPg,shop:shopPg,chat:chatPg,cow:cwPg,mn:mnPg})[t]();pgFade();return}_go(t)};
 
 /* ===== префиксы и ник ===== */
 const PRE={new:['Новичок','#9aa7b8',0],prem:['⭐ PREMIUM','linear-gradient(90deg,#ffc83d,#ff8a3d)',2000],don:['💎 ДОНАТ','linear-gradient(90deg,#27e1a0,#16a3d9)',5000],vip:['👑 VIP','linear-gradient(90deg,#8b5cff,#ff4fa3)',10000],santa:['🎅 САНТА','linear-gradient(90deg,#ff3b4e,#ffb3b3)',20000],adm:['🛡️ АДМИН','linear-gradient(90deg,#ff3b4e,#8b5cff)',-1]};
@@ -971,6 +1029,59 @@ async function vidDel(id){if(!confirm('Удалить видео?'))return;const
 function openUser(id){if(busy)return;go('top');viewId(+id)}
 
 nav();
+</script>
+<script>
+/* ===== Тишка: выдача звёзд игрокам и свой префикс админа ===== */
+const _hex=v=>/^#[0-9a-f]{6}$/i.test(v||'');
+function applyAdmPre(){const o=S.admPre;if(o&&o.t&&_hex(o.a)&&_hex(o.b))PRE.adm=[esc(o.t),'linear-gradient(90deg,'+o.a+','+o.b+')',-1]}
+applyAdmPre();
+
+/* --- выдать ⭐ --- */
+let GV={id:'',n:''};
+const GVQ=[['1 тыс',1e3],['100 тыс',1e5],['1 млн',1e6],['100 млн',1e8],['1 млрд',1e9]];
+function gvPick(id){GV.id=String(id);const e=$('#gid');if(e)e.value=GV.id;document.querySelectorAll('.gvr').forEach(r=>r.classList.toggle('on',r.dataset.id==GV.id))}
+function gvFind(q){q=q.trim().toLowerCase();document.querySelectorAll('.gvr').forEach(r=>r.style.display=r.dataset.q.includes(q)?'':'none')}
+function gvAmt(n){GV.n=String(n);const e=$('#gn');if(e)e.value=GV.n}
+async function gvSend(){
+ const id=Math.floor(+GV.id||0),n=Math.floor(+GV.n||0);
+ if(!id)return toast('Выберите игрока или введите ID');
+ if(n<=0)return toast('Укажите, сколько ⭐ выдать');
+ if(String(id)===String(myId())){add(n);logE('Выдано себе: +'+n);toast('✅ +'+fmtC(n)+' ⭐ вам');return}
+ const b=$('#gvb');if(b)b.disabled=true;
+ const r=await api('/admin/give',{id,n});
+ if(b)b.disabled=false;
+ if(!r||!r.ok)return toast(r&&r.err?esc(r.err):(API_ERR=='http404'||API_ERR=='http405')?'На сервере нет /admin/give':connMsg());
+ logE('Выдано ⭐ '+fmtC(n)+' → ID '+id);toast('✅ Выдано '+fmtC(n)+' ⭐');GV.n='';loadAdm()}
+function adminGive(){
+ const L=Array.isArray(APL)?APL:null;
+ return `<div class="card full"><b>⭐ Выдать звёзды игроку</b><div class="mut" style="font-size:13px;margin:4px 0 8px">Игрок получит их в течение минуты, пока игра у него открыта</div>
+ <input placeholder="🔎 Найти игрока по имени или ID" oninput="gvFind(this.value)">
+ <div style="max-height:230px;overflow:auto;margin:6px 0">${APL===null||APL==='load'?'<div class="mut">Загрузка…</div>':L?L.map(x=>`<div class="rk gvr ${String(x.id)==GV.id?'on':''}" data-id="${+x.id}" data-q="${esc((x.n+' '+x.id).toLowerCase())}" onclick="gvPick(${+x.id})" style="cursor:pointer;padding:6px 4px"><span style="flex:1">${esc(x.n)}${x.b?' 🚫':''}<br><span class="mut" style="font-size:11px">ID ${+x.id}</span></span><b>${+x.s}</b></div>`).join('')||'<div class="mut">Пока никого</div>':'<div class="mut">Список недоступен — можно ввести ID вручную</div>'}</div>
+ <input id="gid" type="number" inputmode="numeric" placeholder="Telegram ID игрока" value="${esc(GV.id)}" oninput="GV.id=this.value;document.querySelectorAll('.gvr').forEach(r=>r.classList.toggle('on',r.dataset.id==GV.id))">
+ <input id="gn" type="number" inputmode="numeric" placeholder="Сколько ⭐" value="${esc(GV.n)}" oninput="GV.n=this.value">
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${GVQ.map(q=>`<button class="btn s" style="width:auto;margin:0;padding:6px 10px;font-size:13px" onclick="gvAmt(${q[1]})">${q[0]}</button>`).join('')}</div>
+ <button class="btn g" id="gvb" onclick="gvSend()">⭐ Выдать</button></div>`}
+
+/* игрок получает подарок от админа */
+let _cg=0,_cgOff=0;
+async function claimGifts(){if(_cg||_cgOff||!CFG.ok)return;_cg=1;try{const r=await api('/gift/claim',{});if(!r&&(API_ERR=='http404'||API_ERR=='http405'))_cgOff=1;if(r&&r.ok&&+r.n>0){add(+r.n,0);logE('Подарок от админа: +'+r.n);vib();confetti(90,.5,.3);toast('🎁 Админ выдал вам +'+fmtC(+r.n)+' ⭐')}}catch(e){}_cg=0}
+setTimeout(claimGifts,4000);setInterval(claimGifts,45000);
+
+/* --- свой префикс админа --- */
+const CPP=[['Кровь','#ff1f3d','#6b0010'],['Золото','#ffe27a','#ff8a3d'],['Лёд','#8ee9ff','#4da3ff'],['Яд','#27e1a0','#16a3d9'],['Фиолет','#8b5cff','#ff4fa3'],['Тьма','#2a2a2a','#8a8a8a']];
+const cpCur=()=>S.admPre||{t:'🛡️ АДМИН',a:'#ff3b4e',b:'#8b5cff'};
+function cpUp(){const t=($('#cpt').value||'').slice(0,16),a=$('#cpa').value,b=$('#cpb').value;$('#cpv').innerHTML=`<span class="pfx" style="background:linear-gradient(90deg,${a},${b})">${esc(t||'…')}</span>${ncSp(PR().nc,myNick())}`}
+function cpPre(i){$('#cpa').value=CPP[i][1];$('#cpb').value=CPP[i][2];cpUp()}
+function cpSave(){const t=($('#cpt').value||'').trim().slice(0,16),a=$('#cpa').value,b=$('#cpb').value;if(!t)return toast('Введите текст префикса');if(!_hex(a)||!_hex(b))return toast('Неверный цвет');S.admPre={t,a,b};applyAdmPre();PR().cur='adm';save();toast('✅ Префикс сохранён');admin()}
+function cpReset(){delete S.admPre;PRE.adm=['🛡️ АДМИН','linear-gradient(90deg,#ff3b4e,#8b5cff)',-1];save();toast('Сброшено');admin()}
+function adminPre(){const o=cpCur();
+ return `<div class="card full"><b>✨ Мой префикс админа</b><div class="mut" style="font-size:13px;margin:4px 0">Свой текст и цвет — только для админов. Виден в чате и профиле</div>
+ <div id="cpv" style="text-align:center;margin:14px 0">${`<span class="pfx" style="background:linear-gradient(90deg,${o.a},${o.b})">${esc(o.t)}</span>`}${ncSp(PR().nc,myNick())}</div>
+ <input id="cpt" maxlength="16" value="${esc(o.t)}" placeholder="Текст (до 16 символов, можно эмодзи)" oninput="cpUp()">
+ <div class="row" style="margin:8px 0"><span>Цвет 1</span><input id="cpa" type="color" value="${o.a}" oninput="cpUp()" style="width:64px;height:38px;padding:2px"></div>
+ <div class="row" style="margin:8px 0"><span>Цвет 2</span><input id="cpb" type="color" value="${o.b}" oninput="cpUp()" style="width:64px;height:38px;padding:2px"></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${CPP.map((p,i)=>`<button class="btn s" style="width:auto;margin:0;padding:6px 10px;font-size:13px;border-color:${p[1]}" onclick="cpPre(${i})">${p[0]}</button>`).join('')}</div>
+ <button class="btn g" onclick="cpSave()">Сохранить и надеть</button><button class="btn s" onclick="cpReset()">Сбросить</button></div>`}
 </script>
 </body>
 </html>
