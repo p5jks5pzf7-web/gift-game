@@ -309,8 +309,22 @@ const AV_=()=>S.av=S.av||{e:'🎅',g:0};
 function sav(k,v){AV_()[k]=v;save();prof()}
 const myId=()=>tgu?tgu.id:pid();
 const refLink=()=>(CFG.botLink||BOT_LINK)+'?startapp=ref_'+myId();
-async function api(path,body){if(!tg||!tg.initData)return null;try{const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({initData:tg.initData},body))});return await r.json()}catch(e){return null}}
-async function claimRefs(q){const r=await api('/ref/claim',{});if(!r||!r.ok)return q||toast(tg&&tg.initData?'Нет связи с сервером':'Откройте игру в Telegram');CFG.pending=r.pending||0;CFG.min=r.min||CFG.min;if(typeof r.claimed=='number')S.friends=r.claimed;if(!r.n){save();if(tab=='prof')prof();return q||toast('Новых друзей пока нет')}add(r.n*150,10);logE('Друзья: +'+r.n);save();toast('👥 +'+r.n*150+' ⭐ за друзей');if(tab=='prof')prof()}
+let API_ERR='';
+const API_RETRY=/^\/(hello|sync|top|user|chat\/list|withdraw\/my|video\/list)$/,wait_=ms=>new Promise(k=>setTimeout(k,ms));
+async function api(path,body){if(!tg||!tg.initData){API_ERR='noinit';return null}
+ for(let i=0;i<2;i++){
+  try{const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({initData:tg.initData},body))});
+   if(!r.ok){API_ERR='http'+r.status;if(i==0&&r.status>=502&&r.status<=504&&API_RETRY.test(path)){await wait_(1500);continue}return null}
+   const j=await r.json();API_ERR=(j&&j.ok===false&&j.err=='auth')?'auth':'';return j}
+  catch(e){API_ERR='net';if(i==0&&API_RETRY.test(path)){await wait_(1500);continue}return null}}
+ return null}
+/* понятное сообщение: почему нет связи с сервером */
+function connMsg(noTg){if(!tg||!tg.initData)return noTg||'Откройте игру в Telegram';const e=API_ERR;
+ if(e=='auth')return 'Сервер не принял вход через Telegram: на сервере неверный BOT_TOKEN';
+ if(e=='net')return 'Сервер недоступен: он выключен или неверный адрес';
+ if(/^http/.test(e))return 'Сервер ответил ошибкой '+e.slice(4)+(e=='http404'||e=='http405'?': игра открыта не с вашего сервера (впишите адрес в API_BASE)':'');
+ return 'Нет связи с сервером'}
+async function claimRefs(q){const r=await api('/ref/claim',{});if(!r||!r.ok)return q||toast(connMsg());CFG.pending=r.pending||0;CFG.min=r.min||CFG.min;if(typeof r.claimed=='number')S.friends=r.claimed;if(!r.n){save();if(tab=='prof')prof();return q||toast('Новых друзей пока нет')}add(r.n*150,10);logE('Друзья: +'+r.n);save();toast('👥 +'+r.n*150+' ⭐ за друзей');if(tab=='prof')prof()}
 const lvl=()=>Math.floor(Math.sqrt(S.xp/50))+1;
 const vib=()=>{if(!S.set.vib)return;try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');else navigator.vibrate&&navigator.vibrate(30)}catch(e){}};
 function toast(m){const t=$('#toast');t.innerHTML=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)}
@@ -599,16 +613,16 @@ const rt=()=>Math.floor(S.xp*2+S.st.best+S.st.open*10+S.accs.length*50);
 const place=()=>LB.rank||'—';
 const online=t=>{const d=Date.now()-t;return d<3e5?'🟢 в сети':d<864e5?'был(а) сегодня':'был(а) давно'};
 async function sync(force){const p={score:rt(),nick:S.nick||'',av:AV_(),st:{lvl:lvl(),open:S.st.open,kills:S.st.kills,best:S.st.best,accs:S.accs.length,num:pubNumStr()}},k=JSON.stringify(p);if(!force&&k===lastSync)return true;const r=await api('/sync',p);if(r&&r.ok){lastSync=k;return true}return false}
-async function loadTop(){await sync();const r=await api('/top',{});if(r&&r.ok)LB=Object.assign(LB,{top:r.top,rank:r.rank,total:r.total,ok:1,err:''});else if(!LB.ok)LB.err=(tg&&tg.initData)?'Нет связи с сервером':'Откройте игру в Telegram, чтобы видеть рейтинг';drawTop()}
-function drawTop(){if(tab!='top'||!$('#lb'))return;const my=String(myId());$('#mypl').textContent='#'+(LB.rank||'—');$('#lb').innerHTML=LB.top.length?LB.top.map((x,i)=>`<div class="rk ${String(x.id)===my?'me':''}" onclick="viewId(${+x.id})" style="cursor:pointer"><em>${['🥇','🥈','🥉'][i]||i+1}</em><span style="flex:1">${esc(x.e)} ${esc(x.n)}</span><b>${x.s}</b></div>`).join(''):`<div class="mut">${LB.ok?'Пока нет игроков':esc(LB.err)||'Загрузка…'}</div>`}
+async function loadTop(){await sync();const r=await api('/top',{});if(r&&r.ok)LB=Object.assign(LB,{top:r.top,rank:r.rank,total:r.total,ok:1,err:''});else if(!LB.ok)LB.err=connMsg('Откройте игру в Telegram, чтобы видеть рейтинг');drawTop()}
+function drawTop(){if(tab!='top'||!$('#lb'))return;const my=String(myId());$('#mypl').textContent='#'+(LB.rank||'—');$('#lb').innerHTML=LB.top.length?LB.top.map((x,i)=>`<div class="rk ${String(x.id)===my?'me':''}" onclick="viewId(${+x.id})" style="cursor:pointer"><em>${['🥇','🥈','🥉'][i]||i+1}</em><span style="flex:1">${esc(x.e)} ${esc(x.n)}${x.v?' 🎬':''}</span><b>${x.s}</b></div>`).join(''):`<div class="mut">${LB.ok?'Пока нет игроков':esc(LB.err)||'Загрузка…'}</div>`}
 function rating(){$('#v').innerHTML=`<div class="card full"><b>🏆 Рейтинг игроков</b><div class="mut">Очки = опыт×2 + рекорд боя + кейсы×10 + аккаунты×50</div><div class="row" style="margin-top:8px"><span>Ваше место · ${rt()} очков</span><b id="mypl" style="font-size:24px;color:var(--gold)">#${LB.rank||'—'}</b></div></div><div class="card full"><b>🔎 Найти игрока по username</b><input id="sq" placeholder="@username" onkeydown="if(event.key=='Enter')find()"><button class="btn" onclick="find()">Показать профиль</button></div><div id="pf" class="full"></div><div class="card full" id="lb"></div>`;drawTop();loadTop()}
 function redeem(){const c=($('#pc').value||'').trim().toUpperCase(),u=S.used=S.used||[];if(!P()[c])return toast('Промокод не найден');if(u.includes(c))return toast('Уже использован');u.push(c);add(P()[c],5);logE('Промокод '+c);toast('+'+P()[c]+' ⭐')}
 
 /* ---- чужие профили ---- */
 async function find(){const q=($('#sq').value||'').trim();if(!q)return;showP(await api('/user',{q}))}
 async function viewId(id){showP(await api('/user',{id}))}
-function showP(r){if(!r||!r.ok)return toast(tg&&tg.initData?'Нет связи с сервером':'Откройте игру в Telegram');if(!r.found)return toast('Игрок не найден 🔍');const p=r.p;if(String(p.id)===String(myId()))return go('prof');if(!$('#pf'))return;const s=p.st||{},row=(a,v)=>`<div class="row"><span class="mut">${a}</span><b>${v}</b></div>`;
- $('#pf').innerHTML=`<div class="card" style="text-align:center"><div class="pv" style="background:${GR[p.g]||GR[0]}">${esc(p.e)||'🎅'}</div><b style="font-size:20px">${esc(p.n)}</b><div class="mut">${p.u?'@'+esc(p.u)+' · ':''}${online(p.last)}</div><div style="text-align:left;margin-top:10px">${row('Уровень',+s.lvl||1)}${row('🏆 Рейтинг',(+p.s||0)+' · #'+(p.rank||'—'))}${row('🎁 Кейсов',+s.open||0)}${row('💥 Убито врагов',+s.kills||0)}${row('🏆 Рекорд боя',+s.best||0)}${row('📱 Аккаунтов',+s.accs||0)}${s.num?row('📞 Номер',esc(s.num)):''}</div></div>`;$('#pf').scrollIntoView({behavior:'smooth'})}
+function showP(r){if(!r||!r.ok)return toast(connMsg());if(!r.found)return toast('Игрок не найден 🔍');const p=r.p;if(String(p.id)===String(myId()))return go('prof');if(!$('#pf'))return;const s=p.st||{},row=(a,v)=>`<div class="row"><span class="mut">${a}</span><b>${v}</b></div>`;
+ $('#pf').innerHTML=`<div class="card" style="text-align:center"><div class="pv" style="background:${GR[p.g]||GR[0]}">${esc(p.e)||'🎅'}</div><b style="font-size:20px">${esc(p.n)}</b><div class="mut">${p.u?'@'+esc(p.u)+' · ':''}${online(p.last)}</div><div style="text-align:left;margin-top:10px">${row('Уровень',+s.lvl||1)}${row('🏆 Рейтинг',(+p.s||0)+' · #'+(p.rank||'—'))}${row('🎁 Кейсов',+s.open||0)}${row('💥 Убито врагов',+s.kills||0)}${row('🏆 Рекорд боя',+s.best||0)}${row('📱 Аккаунтов',+s.accs||0)}${s.num?row('📞 Номер',esc(s.num)):''}</div>${vidList(p.vids)}</div>`;$('#pf').scrollIntoView({behavior:'smooth'})}
 
 /* ---- мемори ---- */
 let M=null;
@@ -627,7 +641,7 @@ function prof(){hdAv();
  $('#v').innerHTML=`${cardH()}${socTop()}${numCard()}<div class="card full" style="text-align:center"><div class="mut">🟢 в сети</div><div style="text-align:left;margin:10px 0"><div class="row"><span class="mut">Username</span><b>${uname()?'@'+uname():'—'}</b></div><div class="row"><span class="mut">ID</span><b>${tgu?tgu.id:pid()}</b></div><div class="row"><span class="mut">Язык</span><b>${tgu&&tgu.language_code||'ru'}</b></div><div class="row"><span class="mut">🏆 Рейтинг</span><b>${rt()} · #${place()}</b></div><input value="${esc(S.bio)}" placeholder="О себе" maxlength="70" onchange="S.bio=this.value;save()"></div>
  <div style="margin:10px 0 4px">Уровень ${l}</div><div class="bar"><i style="width:${p}%"></i></div></div>
  <div class="card"><div class="row"><span>🎁 Кейсов открыто</span><b>${S.st.open}</b></div><div class="row"><span>💥 Убито врагов</span><b>${S.st.kills}</b></div><div class="row"><span>🏆 Рекорд боя</span><b>${S.st.best}</b></div><div class="row"><span>📱 Аккаунтов</span><b>${S.accs.length}</b></div><div class="row"><span>⭐ Заработано</span><b>${Math.floor(S.st.earned)}</b></div></div>
- <div class="card full"><div class="row"><b>Оформление</b><button class="btn s" style="width:auto;margin:0;padding:6px 12px;font-size:13px" onclick="go('shop')">🛍 Магазин</button></div><div class="row" style="margin-top:8px"><label class="btn s" style="margin:0;text-align:center">Фото из галереи<input type="file" accept="image/*" hidden onchange="pickPic(this)"></label>${S.pic?'<button class="btn s" style="margin:0" onclick="delPic()">Убрать</button>':''}</div><div class="dr" style="margin-top:8px">${EM.map(e=>`<button onclick="sav('e','${e}')">${e}</button>`).join('')}</div><div class="dr" style="margin-top:8px">${GR.map((g,i)=>`<button style="background:${g};border:${AV_().g==i?'3px solid var(--tx)':'2px solid var(--ln)'}" onclick="sav('g',${i})"></button>`).join('')}</div><input placeholder="Никнейм" maxlength="20" value="${esc(S.nick)}" onchange="S.nick=this.value.trim();save();prof()"></div><div class="card full"><b>👥 Друзья: ${S.friends||0}</b><div class="mut">+150 ⭐ за каждого друга, который зайдёт по вашей ссылке и наберёт ${CFG.min||30} очков${CFG.pending?` · ждут: ${CFG.pending}`:''}</div><input readonly value="${esc(refLink())}" onclick="this.select()"><button class="btn g" onclick="share()">Пригласить друга</button><button class="btn s" onclick="claimRefs()">Проверить награды</button></div><div class="full"><b>🎒 Инвентарь (${S.inv.length})</b><div class="grid" style="margin-top:8px">${S.inv.map((i,k)=>itHtml(i,`<br><a onclick="sell(${k})" style="color:var(--ac);font-weight:700">продать</a>${IT[i][4]?`<br><a onclick="pubNum(${i})" style="color:#8b5cff;font-weight:700">${S.pubNum===i?'скрыть 📞':'в профиль 📞'}</a>`:''}`)).join('')}</div></div>`;covFill()}
+ <div class="card full"><div class="row"><b>Оформление</b><button class="btn s" style="width:auto;margin:0;padding:6px 12px;font-size:13px" onclick="go('shop')">🛍 Магазин</button></div><div class="row" style="margin-top:8px"><label class="btn s" style="margin:0;text-align:center">Фото из галереи<input type="file" accept="image/*" hidden onchange="pickPic(this)"></label>${S.pic?'<button class="btn s" style="margin:0" onclick="delPic()">Убрать</button>':''}</div><div class="dr" style="margin-top:8px">${EM.map(e=>`<button onclick="sav('e','${e}')">${e}</button>`).join('')}</div><div class="dr" style="margin-top:8px">${GR.map((g,i)=>`<button style="background:${g};border:${AV_().g==i?'3px solid var(--tx)':'2px solid var(--ln)'}" onclick="sav('g',${i})"></button>`).join('')}</div><input placeholder="Никнейм" maxlength="20" value="${esc(S.nick)}" onchange="S.nick=this.value.trim();save();prof()"></div><div class="card full"><b>👥 Друзья: ${S.friends||0}</b><div class="mut">+150 ⭐ за каждого друга, который зайдёт по вашей ссылке и наберёт ${CFG.min||30} очков${CFG.pending?` · ждут: ${CFG.pending}`:''}</div><input readonly value="${esc(refLink())}" onclick="this.select()"><button class="btn g" onclick="share()">Пригласить друга</button><button class="btn s" onclick="claimRefs()">Проверить награды</button></div><div class="full"><b>🎒 Инвентарь (${S.inv.length})</b><div class="grid" style="margin-top:8px">${S.inv.map((i,k)=>itHtml(i,`<br><a onclick="sell(${k})" style="color:var(--ac);font-weight:700">продать</a>${IT[i][4]?`<br><a onclick="pubNum(${i})" style="color:#8b5cff;font-weight:700">${S.pubNum===i?'скрыть 📞':'в профиль 📞'}</a>`:''}`)).join('')}</div></div>`;covFill();vidLoad()}
 
 function share(){const u='https://t.me/share/url?url='+encodeURIComponent(refLink())+'&text='+encodeURIComponent('🎄 Заходи в Gift Game — открывай новогодние кейсы!');tg&&tg.openTelegramLink?tg.openTelegramLink(u):window.open(u,'_blank')}
 /* ---- настройки ---- */
@@ -699,7 +713,7 @@ return 'Могу подсказать про кейсы, апгрейд, сам�
  (function a(){if(S.set.snow){x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';f.forEach(p=>{p.y+=p.s;p.x+=Math.sin(p.d+=.02)*.5;if(p.y>c.height){p.y=-5;p.x=Math.random()*c.width}x.globalAlpha=.8;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()})}requestAnimationFrame(a)})()})();
 $('#gar').innerHTML='<i></i>'.repeat(18);
 const sp=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param;
-(async()=>{const r=await api('/hello',{ref:(sp&&/^ref_\d+$/.test(sp))?sp.slice(4):''});if(!r||!r.ok)return;CFG=r;await sync(1);loadTop();claimRefs(1);if(tab=='prof')prof()})();
+(async()=>{for(let i=0;i<8;i++){const r=await api('/hello',{ref:(sp&&/^ref_\d+$/.test(sp))?sp.slice(4):''});if(r&&r.ok){CFG=r;await sync(1);loadTop();claimRefs(1);if(tab=='prof')prof();else if(tab=='soc')socPg();return}if(!tg||!tg.initData)return;await wait_(2000+i*1500)}})();
 setInterval(()=>{if(CFG.ok)sync()},30000);setInterval(()=>{if(CFG.ok)claimRefs(1)},90000);
 $('#ttl').addEventListener('click',()=>{const n=Date.now();tp=n-tt<600?tp+1:1;tt=n;if(tp>=10){tp=0;ADM?go('adm'):alv()}});
 /* ===== Вывод звёзд ===== */
@@ -794,7 +808,7 @@ const PR=()=>S.pre=S.pre||{own:['new'],cur:'new',nc:0};
 function pubNumStr(){if(S.gn&&S.gn.pub&&S.gn.l.includes(S.gn.pub))return S.gn.pub;const k=S.pubNum;return k!=null&&S.inv.includes(k)&&IT[k]&&IT[k][4]?IT[k][1]:''}
 function numB(s){return `<span class="nbd">📞 ${esc(s)}</span>`}
 function pubNum(k){if(!S.inv.includes(k))return toast('Этого номера нет в инвентаре');if(S.gn)S.gn.pub=null;S.pubNum=S.pubNum===k?null:k;save();toast(S.pubNum==null?'Номер скрыт':'📞 Номер виден в профиле');if(tab=='soc')socPg();else if(tab=='prof')prof()}
-function numCard(){return numCard0()+genCard()}function numCard0(){const own=[...new Set(S.inv.filter(i=>IT[i][4]))];return `<div class="card full"><div class="row"><b>📞 Мои номера</b><span class="mut">виден всем в профиле и чате</span></div>${own.length?own.map(i=>`<div class="pfr ${S.pubNum===i?'on':''}"><b style="font-size:30px;line-height:1">${IT[i][0]}</b><span style="flex:1"><b>${IT[i][1]}</b><br><span style="font-size:12px;color:${R[IT[i][2]][1]}">${R[IT[i][2]][0]}</span></span><button class="btn ${S.pubNum===i?'s':'g'}" onclick="pubNum(${i})">${S.pubNum===i?'Скрыть':'Показать'}</button></div>`).join(''):'<div class="mut" style="margin:6px 0">Пока нет номеров — выбейте их в кейсе «Номера» 🎁</div>'}<button class="btn" onclick="go('cases')">Открыть кейс «Номера»</button></div>`}
+function numCard(){return vidCard()+numCard0()+genCard()}function numCard0(){const own=[...new Set(S.inv.filter(i=>IT[i][4]))];return `<div class="card full"><div class="row"><b>📞 Мои номера</b><span class="mut">виден всем в профиле и чате</span></div>${own.length?own.map(i=>`<div class="pfr ${S.pubNum===i?'on':''}"><b style="font-size:30px;line-height:1">${IT[i][0]}</b><span style="flex:1"><b>${IT[i][1]}</b><br><span style="font-size:12px;color:${R[IT[i][2]][1]}">${R[IT[i][2]][0]}</span></span><button class="btn ${S.pubNum===i?'s':'g'}" onclick="pubNum(${i})">${S.pubNum===i?'Скрыть':'Показать'}</button></div>`).join(''):'<div class="mut" style="margin:6px 0">Пока нет номеров — выбейте их в кейсе «Номера» 🎁</div>'}<button class="btn" onclick="go('cases')">Открыть кейс «Номера»</button></div>`}
 const myNick=()=>S.nick||(tgu?tgu.first_name:'Игрок');
 const owns=k=>isAdmin()&&k!='adm'||PR().own.includes(k)||(k=='adm'&&isAdmin());
 const ncSp=(i,t)=>{const o=NC[i]||NC[0];return `<span class="nk${o.a?' nka':''}" style="background-image:${o.g};${o.x||''}">${esc(t)}</span>`};
@@ -812,7 +826,7 @@ function wave(id,n){return Array.from({length:n},(_,i)=>`<i style="height:${6+(h
 function msg(m){const me=m.u=='me',g=GR[hs(m.n)%GR.length];let body='';
  body=(m.tx?`<div class="tt">${esc(m.tx)}</div>`:'');if(m.mid)body=`<div class="md" data-m="${m.mid}" data-k="${m.mk}"></div>`+body;
  if(m.vid)body+=`<div class="vth" style="background-image:url(https://i.ytimg.com/vi/${m.vid}/hqdefault.jpg);width:min(62vw,260px)" onclick="this.innerHTML='<iframe src=&quot;https://www.youtube-nocookie.com/embed/${m.vid}?autoplay=1&playsinline=1&rel=0&quot; allow=&quot;autoplay;encrypted-media&quot; allowfullscreen></iframe>';this.onclick=null"></div>`;
- return `<div class="tm ${me?'me':''}" ondblclick="lkP('${m.id}')">${me?'':`<div class="tav" style="background:${g}">${esc([...m.n][0]||'?')}</div>`}<div class="tb"><div class="tn">${nickH(m.n,m.p,m.c)}</div>${m.num?`<div>${numB(m.num)}</div>`:''}${body}<div class="tmeta"><span class="rx" onclick="lkP('${m.id}')">${m.lk?'❤️':'🤍'}${m.likes?' '+m.likes:''}</span><span>${hm(m.t)}</span></div></div></div>`}
+ return `<div class="tm ${me?'me':''}" ondblclick="lkP('${m.id}')">${me?'':`<div class="tav" style="background:${g}${m.uid?';cursor:pointer':''}"${m.uid?` onclick="openUser(${+m.uid})"`:''}>${esc([...m.n][0]||'?')}</div>`}<div class="tb"><div class="tn"${m.uid&&!me?` onclick="openUser(${+m.uid})" style="cursor:pointer"`:''}>${nickH(m.n,m.p,m.c)}</div>${m.num?`<div>${numB(m.num)}</div>`:''}${body}<div class="tmeta"><span class="rx" onclick="lkP('${m.id}')">${m.lk?'❤️':'🤍'}${m.likes?' '+m.likes:''}</span><span>${hm(m.t)}</span></div></div></div>`}
 function chatPg(keep){const sc=keep&&$('#tms')?$('#tms').scrollTop:null;chatSeed();
  $('#v').innerHTML=`<div class="tg full"><div class="th"><div class="tav" style="background:${GR[0]};width:38px;height:38px">🎄</div><div style="flex:1;min-width:0"><b>Чат игроков</b><div class="mut" style="font-size:12px">${ON} онлайн</div></div><button class="rb g" style="width:38px;height:38px;flex:0 0 38px" onclick="go('soc')">👤</button><button class="btn" style="width:auto;margin:0;padding:8px 12px;font-size:13px" onclick="go('shop')">🛍 Магазин</button></div>
  <div class="tmsgs" id="tms">${chatAll().map(msg).join('')}</div>
@@ -825,9 +839,9 @@ function push(m){const P=PR();Object.assign(m,{id:'m'+Date.now(),u:'me',n:myNick
 const CH={list:[],err:'',k:''};
 const chatAll=()=>CH.list.concat(S.chat||[]).sort((a,b)=>a.t-b.t);
 function chatDraw(stick){const t=$('#tms');if(!t)return;const near=t.scrollHeight-t.scrollTop-t.clientHeight<80;t.innerHTML=chatAll().map(msg).join('')+(CH.err?`<div class="mut" style="text-align:center;padding:8px">${CH.err}</div>`:'');if(stick||near)t.scrollTop=t.scrollHeight;fillMedia()}
-async function chatPoll(first){if(tab!='chat')return;const r=await api('/chat/list',{});if(tab!='chat')return;if(!r||!r.ok){const e=(tg&&tg.initData)?'Нет связи с чат-сервером':'Откройте игру в Telegram, чтобы видеть общий чат';if(CH.err!==e||first){CH.err=e;chatDraw(first)}return}const me=String(myId()),nl=(r.msgs||[]).map(m=>Object.assign(m,{u:String(m.uid)==me?'me':'o'})),k=JSON.stringify(nl.map(m=>m.id+':'+(m.likes||0)+':'+(m.lk?1:0))),bad=!!CH.err;CH.err='';CH.list=nl;if(k!==CH.k||first||bad){CH.k=k;chatDraw(first)}}
+async function chatPoll(first){if(tab!='chat')return;const r=await api('/chat/list',{});if(tab!='chat')return;if(!r||!r.ok){const e=connMsg('Откройте игру в Telegram, чтобы видеть общий чат');if(CH.err!==e||first){CH.err=e;chatDraw(first)}return}const me=String(myId()),nl=(r.msgs||[]).map(m=>Object.assign(m,{u:String(m.uid)==me?'me':'o'})),k=JSON.stringify(nl.map(m=>m.id+':'+(m.likes||0)+':'+(m.lk?1:0))),bad=!!CH.err;CH.err='';CH.list=nl;if(k!==CH.k||first||bad){CH.k=k;chatDraw(first)}}
 setInterval(()=>{if(tab=='chat'&&!document.hidden)chatPoll()},4000);
-async function rbGo(){const tx=($('#cm').value||'').trim(),v=($('#cv2').value||'').trim();if(!tx&&!v)return;const id=ytId(v);if(v&&!id)return toast('Не похоже на ссылку YouTube');const b=$('#rb');b.disabled=true;const P=PR(),r=await api('/chat/send',{tx:tx||'🎬 Видео',vid:id,nick:myNick(),p:P.cur,c:P.nc,num:pubNumStr()});if(b)b.disabled=false;if(!r||!r.ok)return toast(tg&&tg.initData?((r&&r.err)||'Не отправлено: нет связи с сервером'):'Откройте игру в Telegram');const c=$('#cm'),c2=$('#cv2');if(c)c.value='';if(c2)c2.value='';add(0,3);chatPoll(1)}
+async function rbGo(){const tx=($('#cm').value||'').trim(),v=($('#cv2').value||'').trim();if(!tx&&!v)return;const id=ytId(v);if(v&&!id)return toast('Не похоже на ссылку YouTube');const b=$('#rb');b.disabled=true;const P=PR(),r=await api('/chat/send',{tx:tx||'🎬 Видео',vid:id,nick:myNick(),p:P.cur,c:P.nc,num:pubNumStr()});if(b)b.disabled=false;if(!r||!r.ok)return toast((r&&r.ok===false&&r.err&&!/^(auth|nohandler)$/.test(r.err))?r.err:connMsg());const c=$('#cm'),c2=$('#cv2');if(c)c.value='';if(c2)c2.value='';add(0,3);chatPoll(1)}
 function lkP(id){const m=CH.list.find(x=>x.id==id)||(S.chat||[]).find(x=>x.id==id);if(!m)return;m.lk=!m.lk;m.likes=Math.max(0,(m.likes||0)+(m.lk?1:-1));if(CH.list.includes(m))api('/chat/like',{id:m.id,on:m.lk?1:0});save();vib();chatDraw()}
 
 /* ===== вложения в чат ===== */
@@ -865,7 +879,7 @@ function shopPg(){const s=SP(),P=PR(),T=SHT.t;let b='';
  $('#v').innerHTML=`<div class="card full pf">${covH()}<div style="margin-top:-52px">${pvH()}</div><div style="text-align:center">${nickH(myNick(),P.cur,P.nc)}</div></div>
  <div class="card full"><div class="row"><b>🛍 Магазин профиля</b><span class="mut">⭐ ${Math.floor(S.coins)}</span></div><div class="shtb">${[['bg','🖼 Фон'],['nc','🎨 Цвет ника'],['fr','⭕ Рамка'],['pre','🏷 Префиксы']].map(x=>`<b class="${T==x[0]?'on':''}" onclick="SHT.t='${x[0]}';shopPg()">${x[1]}</b>`).join('')}</div>${b}</div>`;covFill()}
 function socTop(){const P=PR();return `<div class="card full pf">${covH()}<div style="margin-top:-52px">${pvH()}</div><div style="text-align:center">${nickH(myNick(),P.cur,P.nc)}</div>${pubNumStr()?`<div style="text-align:center;margin-top:4px">${numB(pubNumStr())}</div>`:''}<div class="mut" style="text-align:center;margin:6px 0">${esc(S.bio||'Расскажи о себе ✍️')}</div><div class="soc" style="margin-top:10px"><div><b>${lvl()}</b>уровень</div><div><b>${S.st.open}</b>кейсов</div><div><b>${S.inv.length}</b>подарков</div></div><div class="row" style="margin-top:12px"><button class="btn s" style="font-size:13px;padding:10px 4px" onclick="profSheet()">✏️ Профиль</button><button class="btn" style="font-size:13px;padding:10px 4px" onclick="go('shop')">🛍 Магазин</button></div></div>`}
-function socPg(){$('#v').innerHTML=socTop()+numCard();covFill()}
+function socPg(){$('#v').innerHTML=socTop()+numCard();covFill();vidLoad()}
 
 /* ===== Коровка ===== */
 /* Идти через люки: на каждом шаге есть шанс провалиться. Шанс пройти шаг = p, множитель шага n = 95% / p^n
@@ -926,6 +940,35 @@ function cwEnd(win,m){const bet=CW.bet,n=CW.n,pay=win?Math.floor(bet*m):0;
  const o=$('#cwo');if(o)o.innerHTML=win?`<div class="cwr w">✅ ×${m.toFixed(2)}<small>+⭐${fmtC(pay-bet)}</small></div>`:`<div class="cwr l">💥 Бум!<small>−⭐${fmtC(bet)}</small></div>`;
  if(win)confetti(pay>=bet*5?140:60,.5,.4);
  cwHist();cwBtn()}
+
+/* ===== Видео в профиле (видят все игроки) ===== */
+const VID={mine:null,busy:0,pct:0,err:''};
+const vidUrl=id=>API_BASE+'/media/'+id;
+const vidHtml=(v,own)=>`<div style="margin-top:10px;text-align:left"><video src="${vidUrl(v.id)}#t=0.1" controls playsinline preload="metadata" style="width:100%;max-height:60vh;border-radius:14px;background:#000;display:block"></video><div class="row" style="margin-top:4px"><span class="mut" style="font-size:12px">${new Date(v.t).toLocaleDateString('ru-RU')} · ${(v.s/1048576).toFixed(1)} МБ</span>${own?`<button class="btn s" style="width:auto;margin:0;padding:5px 10px;font-size:12px" onclick="vidDel('${v.id}')">🗑 Удалить</button>`:''}</div></div>`;
+const vidList=L=>L&&L.length?`<div style="margin-top:12px;text-align:left"><b>🎬 Видео (${L.length})</b>${L.map(v=>vidHtml(v,0)).join('')}</div>`:'';
+function vidBox(){const L=VID.mine,mx=CFG.maxVideos||5,mb=CFG.maxVideoMB||50;
+ return `<div class="row"><b>🎬 Мои видео</b><span class="mut">${L?L.length:'…'}/${mx}</span></div><div class="mut" style="font-size:13px;margin:4px 0 8px">Видео увидят все игроки в вашем профиле (до ${mb} МБ, MP4 / MOV / WebM).</div>${VID.busy?`<div class="bar" style="margin:10px 0 6px"><i style="width:${VID.pct}%"></i></div><div class="mut" style="text-align:center" id="vidp">Загрузка… ${VID.pct}%</div>`:`<label class="btn g" style="margin:0">📤 Загрузить видео<input type="file" accept="video/*" hidden onchange="vidPick(this)"></label>`}${L===null?(VID.err?`<div class="mut" style="margin-top:8px">${esc(VID.err)}</div>`:''):(L.map(v=>vidHtml(v,1)).join('')||'<div class="mut" style="margin-top:8px">Пока нет видео</div>')}`}
+const vidCard=()=>`<div class="card full" id="vidc">${vidBox()}</div>`;
+function vidDraw(){const e=$('#vidc');if(e)e.innerHTML=vidBox()}
+async function vidLoad(){if(!$('#vidc'))return;const r=await api('/video/list',{});if(r&&r.ok){VID.mine=r.list;VID.err=''}else VID.err=connMsg();vidDraw()}
+function vidPick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f||VID.busy)return;
+ if(!tg||!tg.initData)return toast('Откройте игру в Telegram');
+ if(!/^video\//.test(f.type)&&!/\.(mp4|mov|webm|m4v)$/i.test(f.name))return toast('Выберите видеофайл');
+ const mb=CFG.maxVideoMB||50,mx=CFG.maxVideos||5;
+ if(f.size>mb*1048576)return toast('Видео больше '+mb+' МБ — выберите покороче');
+ if(VID.mine&&VID.mine.length>=mx)return toast('Максимум '+mx+' видео — удалите лишнее');
+ const t=/^video\/(mp4|quicktime|webm)$/.test(f.type)?f.type:/\.mov$/i.test(f.name)?'video/quicktime':/\.webm$/i.test(f.name)?'video/webm':'video/mp4';
+ VID.busy=1;VID.pct=0;vidDraw();
+ const x=new XMLHttpRequest(),end=m=>{VID.busy=0;vidDraw();if(m)toast(m)};
+ x.open('POST',API+'/video/upload');x.setRequestHeader('X-Init-Data',tg.initData);x.setRequestHeader('Content-Type',t);
+ x.upload.onprogress=e=>{if(!e.lengthComputable)return;VID.pct=Math.round(e.loaded/e.total*100);const b=$('#vidc .bar i'),p=$('#vidp');if(b)b.style.width=VID.pct+'%';if(p)p.textContent='Загрузка… '+VID.pct+'%'};
+ x.onload=()=>{let r=null;try{r=JSON.parse(x.responseText)}catch(e){}
+  if(r&&r.ok){VID.mine=[r.v].concat(VID.mine||[]);add(0,5);vib();end('🎬 Видео опубликовано')}
+  else{if(r&&r.err=='auth')API_ERR='auth';end(!r?'Ошибка загрузки (HTTP '+x.status+')':r.err=='auth'?connMsg():(r.err||'Не удалось загрузить'))}};
+ x.onerror=x.ontimeout=()=>{API_ERR='net';end('Нет связи с сервером — видео не загружено')};
+ x.send(f)}
+async function vidDel(id){if(!confirm('Удалить видео?'))return;const r=await api('/video/delete',{id});if(r&&r.ok){VID.mine=(VID.mine||[]).filter(v=>v.id!=id);vidDraw();toast('Удалено')}else toast((r&&r.err&&r.err!='auth')?r.err:connMsg())}
+function openUser(id){if(busy)return;go('top');viewId(+id)}
 
 nav();
 </script>
